@@ -50,6 +50,8 @@ details.acct summary{cursor:pointer;font-weight:600}
 .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px;flex-wrap:wrap}
 .hd h2{margin:0;font-size:22px}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
+body.gated main{max-width:420px;padding-top:min(18vh,120px)}
+body.gated .acct{margin-bottom:0}
 .cnt{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:2px}
 .cnt b{font-size:34px;line-height:1}
 .cnt span{color:var(--mute);font-size:14px}
@@ -76,13 +78,13 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 </head>
 <body>
 <main>
-<h1>Where are my clothes?</h1>
-<p class="sub">One tab per place. Open the camera and show each piece. It is identified and filed under that place automatically.</p>
+<h1 id="h1">Where are my clothes?</h1>
+<p class="sub" id="subp">One tab per place. Open the camera and show each piece. It is identified and filed under that place automatically.</p>
 <div id="acct"></div>
 <div id="msg" role="status"></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Locations"></div>
 <div id="view"></div>
-<p class="note">Photos are kept on this device and, when you are signed in, synced to your own private account so every device sees the same wardrobe.</p>
+<p class="note" id="footnote">Photos are kept on this device and, when you are signed in, synced to your own private account so every device sees the same wardrobe.</p>
 </main>
 
 <div id="cam" role="dialog" aria-label="Live camera">
@@ -131,10 +133,15 @@ function skipAcct(){try{return localStorage.getItem("wb_skip")==="1"}catch(e){re
 function setSkipAcct(){try{localStorage.setItem("wb_skip","1")}catch(e){}}
 function render(){
   var t=$("tabs");t.innerHTML="";
+  var hh=$("h1"),sp=$("subp"),fn=$("footnote");
   if(sb&&!user&&!skipAcct()){
-    $("view").innerHTML='<div class="empty"><strong>Sign in to see your wardrobe</strong>Use the box above to sign in with your family\u2019s shared username and password (or create it, the first time). Or <a href="#" id="skipacct">continue on this device only</a>, without an account.</div>';
+    document.body.classList.add("gated");
+    if(hh)hh.style.display="none";if(sp)sp.style.display="none";if(fn)fn.style.display="none";
+    $("view").innerHTML='<p class="note" style="text-align:center;margin-top:16px"><a href="#" id="skipacct">Continue on this device only, without an account</a></p>';
     var sk=$("skipacct");if(sk)sk.onclick=function(e){e.preventDefault();setSkipAcct();render()};
     return}
+  document.body.classList.remove("gated");
+  if(hh)hh.style.display="";if(sp)sp.style.display="";if(fn)fn.style.display="";
   if(S.locs.length){var db2=document.createElement("button");db2.className="tab";db2.setAttribute("role","tab");db2.setAttribute("aria-selected",S.mode==="dashboard");
     db2.textContent="Dashboard";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
   S.locs.forEach(function(l){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",S.mode==="locations"&&l.id===S.cur);
