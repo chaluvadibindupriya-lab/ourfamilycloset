@@ -289,7 +289,9 @@ function scan(){if(busy||!stream)return;busy=true;lastScan=Date.now();lastSig=pr
     var list=((r&&r.items)||[]).slice(0,4),n=0;
     return Promise.all(list.map(function(o){var cat=CATS.indexOf(o.category)>-1?o.category:"Other";
       return shrink(crop(c,o.box).toDataURL("image/jpeg",.9)).then(function(d){if(!d)return;thumb(addItem(d,cat,"",o.color,o.gender));n++})})).then(function(){
-      if(n)window._ok=Date.now();status(n?"Saved: "+list.map(function(o){return o.name||o.category}).join(", "):"No clothing spotted. Move closer and hold it up.",n?"ok":"err")})
+      if(n){window._ok=Date.now();mode="logo";still=0;$("logo").textContent="Cancel";
+        status("Saved: "+list.map(function(o){return o.name||o.category}).join(", ")+" — now show its label")}
+      else status("No clothing spotted. Move closer and hold it up.","err")})
   }).catch(function(e){if(e&&e.code==="not_granted"){sampleFn=null;status("Identifying was declined. Pieces will save without a type.","err")}else if(e&&e.code==="rate_limited")status("Slow down a little, then show the next piece","err");else status("Couldn’t identify that one. Tap the button to retry.","err")}).then(fin)}
 var BRANDS=["Nike","Adidas","Puma","Reebok","Under Armour","New Balance","Converse","Vans","Levi's","Zara","H&M","Uniqlo","Gap","Old Navy","Tommy Hilfiger","Calvin Klein","Ralph Lauren","Lacoste","The North Face","Patagonia","Columbia","Champion","Fila","Asics","Skechers","Gucci","Prada","Louis Vuitton","Burberry","Hugo Boss","Diesel","Guess","Lululemon","Gymshark","Mango","Massimo Dutti","Marks & Spencer","Primark","Superdry","Carhartt","Dickies","Wrangler","Lee","Jack & Jones","Vero Moda","Fabindia","Allen Solly","Van Heusen","Peter England","Louis Philippe","Raymond","Pantaloons","Westside","Decathlon","Jockey","Hanes","Timberland","Dr. Martens","Crocs","Birkenstock","Michael Kors","Coach","Armani","Versace","Fendi","Balenciaga","Supreme","Fred Perry","Barbour","COS","Arket","Bershka","Pull&Bear","Stradivarius","Shein","Esprit","Benetton","Desigual","Scotch & Soda","G-Star RAW","Pepe Jeans","Mavi","C&A","WE Fashion","Hema","Bonprix","Tom Tailor","Weekday","Monki"];
 var BL=BRANDS.map(function(b){return"a photo of the "+b+" logo"}),BMAP={};BRANDS.forEach(function(b,i){BMAP[BL[i]]=b});BL.push("a photo with no brand logo or text");
@@ -306,9 +308,13 @@ function labelRead(c){return loadScript("https://cdn.jsdelivr.net/npm/tesseract.
   var bits=[],mt=text.match(/\d{1,3}\s*%\s*[A-Za-z]+/g);if(mt)bits.push(mt.slice(0,3).join(", ").replace(/\s+/g," "));
   return{brand:br,size:sz,note:bits.join(" · ")}})}
 function clipBrand(c){return small(c,448).then(function(bl){var url=URL.createObjectURL(bl);return loadClip().then(function(pipe){return pipe(url,BL)}).then(function(res){URL.revokeObjectURL(url);var top=res.slice().sort(function(a,b){return b.score-a.score})[0];return BMAP[top.label]&&top.score>=.45?BMAP[top.label]:""})})}
-function readLogo(){busy=true;var c=grab(),done=function(){busy=false;still=0},fail=function(){status("Couldn’t read the label. Move closer and hold it steady.","err")};status("Reading label…","busy");
+function readLogo(){busy=true;var c=grab(),done=function(){busy=false;still=0};
+  var backToItem=function(msg,cls){mode="item";$("logo").textContent="Read label";lastSig=prev;window._ok=Date.now();status(msg,cls)};
+  status("Reading label…","busy");
   labelRead(c).catch(function(){return{brand:"",size:"",note:""}}).then(function(o){if(o.brand)return o;return clipBrand(c).catch(function(){return""}).then(function(b){o.brand=b;return o})}).then(function(o){
-    if((o.brand||o.size||o.note)&&lastItem){if(o.brand)lastItem.brand=o.brand;if(o.size)lastItem.size=o.size;if(o.note&&!lastItem.label)lastItem.label=o.note;put("items",lastItem);render();mode="item";$("logo").textContent="Read label";lastSig=prev;window._ok=Date.now();status("Brand: "+(o.brand||"not found")+(o.size?" · Size "+o.size:"")+(o.note?" · "+o.note:"")+" ✓","ok")}else fail()}).catch(fail).then(done)}
+    if((o.brand||o.size||o.note)&&lastItem){if(o.brand)lastItem.brand=o.brand;if(o.size)lastItem.size=o.size;if(o.note&&!lastItem.label)lastItem.label=o.note;put("items",lastItem);render();
+      backToItem("Brand: "+(o.brand||"not found")+(o.size?" · Size "+o.size:"")+(o.note?" · "+o.note:"")+" ✓ — show the next piece","ok")}
+    else backToItem("Couldn’t read a label — showing the next piece","err")}).catch(function(){backToItem("Couldn’t read a label — showing the next piece","err")}).then(done)}
 $("logo").onclick=function(){if(mode==="logo"){mode="item";$("logo").textContent="Read label";lastSig=prev;status("Show the next piece");return}
   if(!lastItem){status("Show a piece of clothing first, then its label","err");return}
   mode="logo";still=0;$("logo").textContent="Cancel";status("Hold the label close to the camera, steady")};
