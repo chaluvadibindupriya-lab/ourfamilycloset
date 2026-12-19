@@ -127,8 +127,14 @@ function addItem(img,cat,label,color,gender){var it={id:uid(),loc:S.cur,img:img,
 function fld(i,f,ph){return'<input data-i="'+i.id+'" data-f="'+f+'" value="'+esc(i[f]||"")+'" placeholder="'+ph+'" aria-label="'+ph+'">'}
 function sel(i,f,opts,ph){return'<select data-i="'+i.id+'" data-f="'+f+'" aria-label="'+ph+'"><option value="">'+ph+'</option>'+opts.map(function(c){return'<option'+(c===i[f]?" selected":"")+">"+c+"</option>"}).join("")+"</select>"}
 function count(id){return S.items.filter(function(i){return i.loc===id}).length}
+function skipAcct(){try{return localStorage.getItem("wb_skip")==="1"}catch(e){return false}}
+function setSkipAcct(){try{localStorage.setItem("wb_skip","1")}catch(e){}}
 function render(){
   var t=$("tabs");t.innerHTML="";
+  if(sb&&!user&&!skipAcct()){
+    $("view").innerHTML='<div class="empty"><strong>Sign in to see your wardrobe</strong>Use the box above to sign in with your family\u2019s shared username and password (or create it, the first time). Or <a href="#" id="skipacct">continue on this device only</a>, without an account.</div>';
+    var sk=$("skipacct");if(sk)sk.onclick=function(e){e.preventDefault();setSkipAcct();render()};
+    return}
   if(S.locs.length){var db2=document.createElement("button");db2.className="tab";db2.setAttribute("role","tab");db2.setAttribute("aria-selected",S.mode==="dashboard");
     db2.textContent="Dashboard";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
   S.locs.forEach(function(l){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",S.mode==="locations"&&l.id===S.cur);
@@ -361,7 +367,8 @@ async function initSync(){var c=cfg();
 
 openDB().then(function(){return Promise.all([all("locs"),all("items")])}).then(function(r){
   S.locs=r[0];S.items=r[1];S.cur=S.locs.length?S.locs[0].id:null;
-  if(mem)say("Saving isn’t available in this browser, so photos will disappear when you leave.");render();initSync()});
+  if(mem)say("Saving isn’t available in this browser, so photos will disappear when you leave.");
+  initSync().then(render)});
 })();
 </script>
 </body>
