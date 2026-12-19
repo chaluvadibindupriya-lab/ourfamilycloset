@@ -88,7 +88,7 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 </main>
 
 <div id="cam" role="dialog" aria-label="Live camera">
-  <div class="top"><span id="camloc"></span><span><button id="logo">Read label</button> <button id="flip">Flip</button></span></div>
+  <div class="top"><span id="camloc"></span><span><button id="walk">Walk mode: Off</button> <button id="logo">Read label</button> <button id="flip">Flip</button></span></div>
   <div id="stat"></div>
   <video id="vid" playsinline muted autoplay></video>
   <div id="flash"></div>
@@ -240,7 +240,7 @@ $("file").onchange=function(e){var fs=[].slice.call(e.target.files||[]);e.target
 /* live camera with automatic recognition */
 var CATS=["T-shirt","Shirt","Sweater / Pullover","Hoodie","Jacket / Coat","Dress","Skirt","Jeans","Trousers","Shorts","Leggings","Activewear","Kurta / Ethnic wear","Nightwear","Underwear / Socks","Shoes","Accessories","Other"];
 var PROMPT="This is a frame from a phone camera. Someone is showing clothes one piece at a time to catalogue their wardrobe. Identify each distinct garment or clothing item being shown (ignore people, hands, hangers, furniture and background). Reply with ONLY JSON: {\"items\":[{\"category\":one of "+JSON.stringify(CATS)+",\"name\":\"short description with colour and style, max 6 words\",\"box\":[x,y,w,h]}]} where box is the item's bounding box as fractions (0 to 1) of the image width and height. At most 4 items. If no clothing is clearly shown, reply {\"items\":[]}.";
-var mode="item",lastItem=null,stream=null,facing="environment",shots=0,timer=null,sampleFn=null,busy=false,paused=false,still=0,prev=null,lastSig=null,lastScan=0;
+var mode="item",lastItem=null,stream=null,facing="environment",shots=0,timer=null,sampleFn=null,busy=false,paused=false,still=0,prev=null,lastSig=null,lastScan=0,walking=false;
 var tiny=document.createElement("canvas");tiny.width=32;tiny.height=24;var tctx=tiny.getContext("2d",{willReadFrequently:true});
 /* on-device computer vision: CLIP zero-shot classification in the browser (no Claude needed, nothing to pay for) */
 var CD=[["T-shirt","a t-shirt"],["Shirt","a button-up collared shirt"],["Sweater / Pullover","a knitted sweater"],["Hoodie","a hoodie"],["Jacket / Coat","a jacket or coat"],["Dress","a dress"],["Skirt","a skirt"],["Jeans","a pair of jeans"],["Trousers","a pair of trousers"],["Shorts","a pair of shorts"],["Leggings","leggings"],["Activewear","sports activewear"],["Kurta / Ethnic wear","a kurta or indian ethnic clothing"],["Nightwear","pyjamas"],["Underwear / Socks","socks or underwear"],["Shoes","a pair of shoes"],["Accessories","a scarf, bag, belt or hat"]];
@@ -267,6 +267,11 @@ function diff(a,b){if(!a||!b)return 99;var t=0;for(var i=0;i<a.length;i++)t+=Mat
 function tick(){if(!stream||paused)return;var s=sig();if(!s)return;
   if(diff(s,prev)<4)still++;else still=0;prev=s;
   if(mode==="logo"){if(!busy&&still>=3&&Date.now()-lastScan>2500){lastScan=Date.now();readLogo()}return}
+  if(walking){
+    if(busy)return;
+    if(Date.now()-lastScan<1300){return}
+    if(lastSig&&diff(s,lastSig)<6){if(Date.now()-(window._ok||0)>=4000)status("Keep moving slowly along the rail…");return}
+    scan();return}
   if(!lastSig){if(still>=3)lastSig=s;return}
   if(busy)return;
   if(still>=3&&diff(s,lastSig)>9&&Date.now()-lastScan>3000)scan();
@@ -307,10 +312,12 @@ function readLogo(){busy=true;var c=grab(),done=function(){busy=false;still=0},f
 $("logo").onclick=function(){if(mode==="logo"){mode="item";$("logo").textContent="Read label";lastSig=prev;status("Show the next piece");return}
   if(!lastItem){status("Show a piece of clothing first, then its label","err");return}
   mode="logo";still=0;$("logo").textContent="Cancel";status("Hold the label close to the camera, steady")};
+$("walk").onclick=function(){walking=!walking;lastScan=0;lastSig=null;$("walk").textContent="Walk mode: "+(walking?"On":"Off");
+  status(walking?"Slowly pan along your rail, one item at a time":"Show a piece of clothing")};
 function openCam(){
   say("");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Live camera isn’t available in this view. Use Take or pick photos instead, which opens your phone’s camera.");return}
-  var loc=S.locs.filter(function(l){return l.id===S.cur})[0];mode="item";lastItem=null;$("logo").textContent="Read label";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name;status("Show a piece of clothing");
+  var loc=S.locs.filter(function(l){return l.id===S.cur})[0];mode="item";lastItem=null;$("logo").textContent="Read label";walking=false;$("walk").textContent="Walk mode: Off";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;lastScan=0;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name;status("Show a piece of clothing");
   start().then(function(){$("cam").classList.add("on");timer=setInterval(tick,400)}).catch(function(er){stop();say("The camera didn’t open ("+((er&&er.name)||"unknown error")+"). Allow camera access for this page, or use Take or pick photos to take pictures with your phone’s camera.")})}
 $("snap").onclick=function(){scan()};
 $("pause").onclick=function(){paused=!paused;$("pause").textContent=paused?"Resume":"Pause";if(!paused){still=0;prev=null;status("Show a piece of clothing")}else status("Paused")};
