@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f3ee;--surf:#fff;--ink:#262220;--mute:#8a7f76;--line:#e4dcd2;--acc:#b48a5a;--accink:#fff;--danger:#ab3b2a;
+:root{--bg:#fff;--surf:#fff;--ink:#141414;--mute:#6e6e6e;--line:#e4e4e4;--acc:#141414;--accink:#fff;--danger:#c0392b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1714;--surf:#262019;--ink:#f3ece3;--mute:#b7a999;--line:#3a332b;--acc:#d9b171;--accink:#1b1714;--danger:#ff9d85}}
-:root[data-theme="dark"]{--bg:#1b1714;--surf:#262019;--ink:#f3ece3;--mute:#b7a999;--line:#3a332b;--acc:#d9b171;--accink:#1b1714;--danger:#ff9d85}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010;--surf:#1a1a1a;--ink:#f2f2f2;--mute:#9c9c9c;--line:#2b2b2b;--acc:#f2f2f2;--accink:#101010;--danger:#ff7a68}}
+:root[data-theme="dark"]{--bg:#101010;--surf:#1a1a1a;--ink:#f2f2f2;--mute:#9c9c9c;--line:#2b2b2b;--acc:#f2f2f2;--accink:#101010;--danger:#ff7a68}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -25,9 +25,9 @@ h2{font-family:"Playfair Display",Georgia,serif;font-weight:600}
 .iconbtn{border-radius:999px;min-height:40px;padding:8px 16px;font-size:14px;white-space:nowrap}
 #addbtn{font-size:20px;line-height:1;font-weight:700;min-width:40px;padding:8px 14px}
 .dropwrap{position:relative}
-#acct{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,86vw);z-index:30;display:none;box-shadow:0 6px 20px rgba(38,34,32,.14);margin-bottom:0}
+#acct{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,86vw);z-index:30;display:none;box-shadow:0 6px 20px rgba(0,0,0,.14);margin-bottom:0}
 #acct.open{display:block}
-#addMenu{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,86vw);z-index:30;box-shadow:0 6px 20px rgba(38,34,32,.14)}
+#addMenu{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,86vw);z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.14)}
 body.gated #addWrap{display:none}
 body.gated .topbar{justify-content:center}
 body.gated #acctWrap{position:static}
@@ -46,7 +46,7 @@ button.danger{color:var(--danger)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
 .bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(38,34,32,.06)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
 .card .meta{padding:8px;display:grid;gap:6px}
 .card input,.card select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 8px;font-size:16px;min-height:44px}
@@ -66,7 +66,7 @@ details.acct summary{cursor:pointer;font-weight:600}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
 body.gated main{max-width:420px;padding-top:min(18vh,120px)}
 body.gated .acct{margin-bottom:0}
-.cnt{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(38,34,32,.06)}
+.cnt{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .cnt b{font-size:34px;line-height:1;font-family:"Playfair Display",Georgia,serif}
 .cnt span{color:var(--mute);font-size:14px}
 .card .meta span{font-size:14px}
@@ -99,7 +99,6 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
     <div class="dropwrap" id="addWrap"><button id="addbtn" class="iconbtn pri" aria-label="Add items" title="Add items">+</button></div>
   </div>
 </div>
-<p class="sub" id="subp">One tab per place. Open the camera and show each piece — it's identified and filed under that place automatically.</p>
 <div id="msg" role="status"></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Locations"></div>
 <div id="view"></div>
