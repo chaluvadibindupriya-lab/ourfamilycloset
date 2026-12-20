@@ -421,7 +421,7 @@ async function sync(){
       rawDel("tomb",x.key)}
     for(i=0;i<S.locs.length;i++){x=S.locs[i];if(!x.dirty)continue;r=await sb.from("locations").upsert({id:x.id,name:x.name,u:x.u||Date.now()});if(r.error)throw r.error;x.dirty=0;put("locs",x,1)}
     for(i=0;i<S.items.length;i++){x=S.items[i];if(!x.dirty)continue;
-      if(!x.path){r=await sb.storage.from("photos").upload(uid+"/"+x.id+".jpg",d2b(x.img),{upsert:true,contentType:"image/jpeg"});if(r.error)throw r.error;x.path=uid+"/"+x.id+".jpg"}
+      {var ppath=x.path||(uid+"/"+x.id+".jpg");r=await sb.storage.from("photos").upload(ppath,d2b(x.img),{upsert:true,contentType:"image/jpeg"});if(r.error)throw r.error;x.path=ppath}
       r=await sb.from("items").upsert({id:x.id,loc:x.loc,cat:x.cat||"",color:x.color||"",brand:x.brand||"",size:x.size||"",gender:x.gender||"",label:x.label||"",path:x.path,ts:x.ts,u:x.u||Date.now()});if(r.error)throw r.error;x.dirty=0;put("items",x,1)}
     var RL=await sb.from("locations").select("*"),RI=await sb.from("items").select("*");if(RL.error)throw RL.error;if(RI.error)throw RI.error;
     var lid={},iid={};
@@ -430,7 +430,9 @@ async function sync(){
     S.locs.filter(function(l){return!l.dirty&&!lid[l.id]}).forEach(function(l){S.locs=S.locs.filter(function(a){return a!==l});rawDel("locs",l.id)});
     for(i=0;i<RI.data.length;i++){var ri=RI.data[i];iid[ri.id]=1;var it=S.items.filter(function(a){return a.id===ri.id})[0];
       if(!it){var dl=await sb.storage.from("photos").download(ri.path);if(dl.error)continue;it={id:ri.id,loc:ri.loc,cat:ri.cat,color:ri.color,brand:ri.brand,size:ri.size,gender:ri.gender,label:ri.label,ts:ri.ts,path:ri.path,img:await b2d(dl.data),u:ri.u,dirty:0};S.items.push(it);put("items",it,1)}
-      else if(!it.dirty&&ri.u>(it.u||0)){it.loc=ri.loc;it.cat=ri.cat;it.color=ri.color;it.brand=ri.brand;it.size=ri.size;it.gender=ri.gender;it.label=ri.label;it.u=ri.u;put("items",it,1)}}
+      else if(!it.dirty&&ri.u>(it.u||0)){it.loc=ri.loc;it.cat=ri.cat;it.color=ri.color;it.brand=ri.brand;it.size=ri.size;it.gender=ri.gender;it.label=ri.label;it.u=ri.u;
+        var dl2=await sb.storage.from("photos").download(ri.path);if(!dl2.error)it.img=await b2d(dl2.data);
+        put("items",it,1)}}
     S.items.filter(function(a){return!a.dirty&&!iid[a.id]}).forEach(function(a){S.items=S.items.filter(function(b){return b!==a});rawDel("items",a.id)});
     if(!S.locs.some(function(l){return l.id===S.cur}))S.cur=S.locs.length?S.locs[0].id:null;
     setSt("Synced "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));render()
