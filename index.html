@@ -88,7 +88,7 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 </main>
 
 <div id="cam" role="dialog" aria-label="Live camera">
-  <div class="top"><span id="camloc"></span><span><button id="walk">Walk mode: Off</button> <button id="logo">Read label</button> <button id="flip">Flip</button></span></div>
+  <div class="top"><span id="camloc"></span><span><button id="walk">Walk mode: Off</button> <button id="logo">Read label</button> <button id="labelPhoto">📷 Label photo</button> <button id="flip">Flip</button></span></div>
   <div id="stat"></div>
   <video id="vid" playsinline muted autoplay></video>
   <div id="flash"></div>
@@ -96,6 +96,7 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
   <div class="bot"><button id="done">Done</button><button id="snap" aria-label="Scan now"></button><button id="pause">Pause</button></div>
 </div>
 <input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="labelFile" accept="image/*" capture="environment" hidden>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -315,22 +316,24 @@ function labelRead(c){return loadScript("https://cdn.jsdelivr.net/npm/tesseract.
   var bits=[],mt=text.match(/\d{1,3}\s*%\s*[A-Za-z]+/g);if(mt)bits.push(mt.slice(0,3).join(", ").replace(/\s+/g," "));
   return{brand:br,size:sz,note:bits.join(" · "),raw:text.replace(/\s+/g," ").trim().slice(0,120)}})}
 function clipBrand(c){return small(c,448).then(function(bl){var url=URL.createObjectURL(bl);return loadClip().then(function(pipe){return pipe(url,BL)}).then(function(res){URL.revokeObjectURL(url);var top=res.slice().sort(function(a,b){return b.score-a.score})[0];return BMAP[top.label]&&top.score>=.45?BMAP[top.label]:""})})}
+function applyLabelFrom(c){
+  return labelRead(c).catch(function(){return{brand:"",size:"",note:""}}).then(function(o){if(o.brand)return o;return clipBrand(c).catch(function(){return""}).then(function(b){o.brand=b;return o})}).then(function(o){
+    if((o.brand||o.size||o.note)&&lastItem){if(o.brand)lastItem.brand=o.brand;if(o.size)lastItem.size=o.size;if(o.note&&!lastItem.label)lastItem.label=o.note;put("items",lastItem);render();
+      mode="item";$("logo").textContent="Read label";lastSig=prev;window._ok=Date.now();
+      status("Brand: "+(o.brand||"not found")+(o.size?" · Size "+o.size:"")+(o.note?" · "+o.note:"")+" ✓ — show the next piece","ok");return}
+    lastSig=prev;
+    var msg=(o.raw===undefined)?"Couldn’t load text recognition — check your connection, or tap 📷 Label photo instead":
+      (!o.raw)?"No text detected — try again, or tap 📷 Label photo for a clearer shot":
+      "Read: “"+o.raw+"” — no brand or size matched. Try 📷 Label photo for a sharper shot, or fix it by hand.";
+    status(msg,"err")
+  }).catch(function(){lastSig=prev;status("Couldn’t read that label — try 📷 Label photo instead, or fix it by hand","err")})}
 function readLogo(){busy=true;var done=function(){busy=false;still=0};
   status("Focusing…","busy");
-  new Promise(function(r){setTimeout(r,550)}).then(function(){
-    var c=grab();
-    status("Reading label…","busy");
-    return labelRead(c).catch(function(){return{brand:"",size:"",note:""}}).then(function(o){if(o.brand)return o;return clipBrand(c).catch(function(){return""}).then(function(b){o.brand=b;return o})}).then(function(o){
-      if((o.brand||o.size||o.note)&&lastItem){if(o.brand)lastItem.brand=o.brand;if(o.size)lastItem.size=o.size;if(o.note&&!lastItem.label)lastItem.label=o.note;put("items",lastItem);render();
-        mode="item";$("logo").textContent="Read label";lastSig=prev;window._ok=Date.now();
-        status("Brand: "+(o.brand||"not found")+(o.size?" · Size "+o.size:"")+(o.note?" · "+o.note:"")+" ✓ — show the next piece","ok")}
-      else{lastSig=prev;
-        var msg=(o.raw===undefined)?"Couldn’t load text recognition — check your connection, or tap Cancel to skip":
-          (!o.raw)?"No text detected on the label — move closer, steadier and better lit, or tap Cancel to skip":
-          "Read: “"+o.raw+"” — no brand or size matched that text. Tap Cancel to skip, then fix it by hand.";
-        status(msg,"err")}
-    })
-  }).catch(function(){lastSig=prev;status("Couldn’t read that label — hold it flatter, closer and well lit, or tap Cancel to skip","err")}).then(done)}
+  new Promise(function(r){setTimeout(r,550)}).then(function(){var c=grab();status("Reading label…","busy");return applyLabelFrom(c)}).then(done,done)}
+$("labelPhoto").onclick=function(){if(!lastItem){status("Show a piece of clothing first, then its label","err");return}if(busy)return;$("labelFile").click()};
+$("labelFile").onchange=function(e){var f=(e.target.files||[])[0];e.target.value="";if(!f||!lastItem||busy)return;
+  busy=true;mode="logo";$("logo").textContent="Cancel";status("Reading label photo…","busy");
+  readImg(f).then(function(c){if(!c){status("Couldn’t open that photo — try again","err");return}return applyLabelFrom(c)}).then(function(){busy=false;still=0},function(){busy=false;still=0})};
 $("logo").onclick=function(){if(mode==="logo"){mode="item";$("logo").textContent="Read label";lastSig=prev;status("Show the next piece");return}
   if(!lastItem){status("Show a piece of clothing first, then its label","err");return}
   mode="logo";still=0;$("logo").textContent="Cancel";status("Hold the label close to the camera, steady")};
