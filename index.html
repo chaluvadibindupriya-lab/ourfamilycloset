@@ -136,7 +136,7 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
-var S={locs:[],items:[],people:[],cur:null,q:"",adding:false,confirmDel:false,mode:"dashboard",dash:{loc:"",cat:"",gen:"",who:"",color:"",brand:"",size:"",q:""}},db=null,mem=false;
+var S={locs:[],items:[],people:[],cur:null,q:"",adding:false,confirmDel:false,mode:"dashboard",tagWho:"",dash:{loc:"",cat:"",gen:"",who:"",color:"",brand:"",size:"",q:""}},db=null,mem=false;
 var $=function(id){return document.getElementById(id)};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -158,7 +158,7 @@ function shrink(src){return new Promise(function(res){
   var im=new Image();im.onload=function(){var m=900,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,m/Math.max(w,h));
   var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78))};
   im.onerror=function(){res(null)};im.src=src})}
-function addItem(img,cat,label,color,gender){var it={id:uid(),loc:S.cur,img:img,label:label||"",cat:cat||"",color:color||"",brand:"",size:"",gender:gender||"",ts:Date.now()};S.items.push(it);put("items",it);return it}
+function addItem(img,cat,label,color,gender){var it={id:uid(),loc:S.cur,img:img,label:label||"",cat:cat||"",color:color||"",brand:"",size:"",gender:gender||"",who:S.tagWho||"",ts:Date.now()};S.items.push(it);put("items",it);return it}
 
 /* photo editor: rotate and crop a saved item's photo */
 var editItem=null,editSrcCanvas=null,editRotCanvas=null,editRot=0,editCropRect=null,editDrag=null;
@@ -241,7 +241,9 @@ function render(){
   var q=S.q.toLowerCase(),cs={};items.forEach(function(i){if(i.cat)cs[i.cat]=(cs[i.cat]||0)+1});if(S.cat&&!cs[S.cat])S.cat="";
   var shown=items.filter(function(i){return(!q||[i.label,i.cat,i.color,i.brand,i.size,i.gender].join(" ").toLowerCase().indexOf(q)>-1)&&(!S.cat||i.cat===S.cat)&&(!S.gen||i.gender===S.gen)});
   h+='<div class="hd"><h2 style="color:'+locColor(loc.id)+'">'+esc(loc.name)+'</h2><div><button id="ren">Rename</button> <button id="rm" class="danger">'+(S.confirmDel?'Tap again to delete place and photos':'Delete place')+'</button></div></div>';
-  h+='<div class="bar"><button class="pri" id="live">Open live camera</button><button id="pick">Take or pick photos</button><input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'"><select id="cf" aria-label="Filter by type" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Category</option>'+Object.keys(cs).map(function(c){return'<option value="'+esc(c)+'"'+(c===S.cat?" selected":"")+'>'+esc(c)+" ("+cs[c]+")</option>"}).join("")+'</select><select id="gf" aria-label="Filter by gender" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Gender</option><option'+(S.gen==="Men"?" selected":"")+'>Men</option><option'+(S.gen==="Women"?" selected":"")+'>Women</option></select></div>';
+  h+='<div class="bar"><button class="pri" id="live">Open live camera</button><button id="pick">Take or pick photos</button><input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'"><select id="cf" aria-label="Filter by type" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Category</option>'+Object.keys(cs).map(function(c){return'<option value="'+esc(c)+'"'+(c===S.cat?" selected":"")+'>'+esc(c)+" ("+cs[c]+")</option>"}).join("")+'</select><select id="gf" aria-label="Filter by gender" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Gender</option><option'+(S.gen==="Men"?" selected":"")+'>Men</option><option'+(S.gen==="Women"?" selected":"")+'>Women</option></select>'+
+    '<select id="tagwho" aria-label="Tag new photos as" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Tagging: none</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===S.tagWho?" selected":"")+'>Tagging: '+esc(p.name)+"</option>"}).join("")+'<option value="__add">+ Add a person</option></select></div>';
+  if(S.tagWho)h+='<div class="note" style="margin:-8px 0 12px">New photos in this place will be tagged as <b style="color:inherit">'+esc(personName(S.tagWho))+'</b> until you change it above.</div>';
   if(!items.length)h+='<div class="empty"><strong>Nothing here yet</strong>Open the live camera and snap each piece as you hold it up.</div>';
   else if(!shown.length)h+='<div class="empty">No pieces match “'+esc(S.q)+'”.</div>';
   else{h+='<div class="grid">';shown.forEach(function(i){
@@ -249,6 +251,9 @@ function render(){
     S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="pri" data-ok="'+i.id+'" aria-label="Save changes">✓</button></div></div></div>'});h+='</div>'}
   v.innerHTML=h;
   $("live").onclick=openCam;$("cf").onchange=function(e){S.cat=e.target.value;render()};$("gf").onchange=function(e){S.gen=e.target.value;render()};$("pick").onclick=function(){$("file").click()};
+  $("tagwho").onchange=function(e){if(e.target.value==="__add"){var n=prompt("Family member’s name?");n=n&&n.trim();if(!n){render();return}
+      var p={id:uid(),name:n};S.people.push(p);put("people",p);S.tagWho=p.id;render();return}
+    S.tagWho=e.target.value;render()};
   $("q").oninput=function(e){S.q=e.target.value;var pos=e.target.selectionStart;render();var n=$("q");n.focus();n.setSelectionRange(pos,pos)};
   $("ren").onclick=function(){var n=$("view").querySelector(".hd h2");n.innerHTML='<input id="rn" value="'+esc(loc.name)+'" maxlength="40" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:inherit;width:100%">';
     var r=$("rn");r.focus();r.select();var fin=function(){var x=r.value.trim();if(x){loc.name=x;put("locs",loc)}render()};r.onblur=fin;r.onkeydown=function(e){if(e.key==="Enter")fin()}};
@@ -290,7 +295,7 @@ function renderDash(){
     var kb=[locName(b),b.cat||"",b.gender||"",b.color||"",b.brand||"",b.size||""].join("\u0001").toLowerCase();
     return ka<kb?-1:ka>kb?1:b.ts-a.ts});
   var selSty='style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"';
-  var h='<div class="hd"><h2>The Collection</h2></div>';
+  var h='';
   h+='<div class="bar">'+
     '<select id="dloc" aria-label="Filter by place" '+selSty+'><option value="">Location</option>'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===d.loc?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'</select>'+
     '<select id="dcat" aria-label="Filter by type" '+selSty+'><option value="">Category</option>'+cats.map(function(c){return'<option'+(c===d.cat?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
@@ -400,7 +405,7 @@ $("walk").onclick=function(){walking=!walking;lastScan=0;lastSig=null;$("walk").
 function openCam(){
   say("");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Live camera isn’t available in this view. Use Take or pick photos instead, which opens your phone’s camera.");return}
-  var loc=S.locs.filter(function(l){return l.id===S.cur})[0];lastItem=null;walking=false;$("walk").textContent="Walk mode: Off";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;lastScan=0;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name;status("Show a piece of clothing");
+  var loc=S.locs.filter(function(l){return l.id===S.cur})[0];lastItem=null;walking=false;$("walk").textContent="Walk mode: Off";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;lastScan=0;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name+(S.tagWho?" · Tagging as "+personName(S.tagWho):"");status("Show a piece of clothing");
   start().then(function(){$("cam").classList.add("on");timer=setInterval(tick,400)}).catch(function(er){stop();say("The camera didn’t open ("+((er&&er.name)||"unknown error")+"). Allow camera access for this page, or use Take or pick photos to take pictures with your phone’s camera.")})}
 $("snap").onclick=function(){
   if(busy)return;
