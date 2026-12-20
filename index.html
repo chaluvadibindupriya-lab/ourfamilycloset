@@ -81,6 +81,12 @@ body.gated .acct{margin-bottom:0}
 #msg{padding:10px 14px;border-radius:10px;background:var(--surf);border:1px solid var(--line);margin-bottom:12px;display:none}
 .thumbs{display:flex;gap:10px;overflow:hidden;padding:8px 16px;background:rgba(0,0,0,.55)}
 .thumbs:empty{display:none}
+.editdlg{position:fixed;inset:0;background:rgba(20,20,20,.82);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.editdlg.on{display:flex}
+.editbox{background:var(--surf);border-radius:14px;padding:14px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto}
+.editcanvaswrap{position:relative;touch-action:none;background:#000;border-radius:8px;overflow:hidden;user-select:none}
+.editcanvaswrap canvas{display:block;width:100%;height:auto}
+#cropSel{position:absolute;left:0;top:0;border:2px solid #fff;box-shadow:0 0 0 2000px rgba(0,0,0,.45);pointer-events:none;display:none}
 .th{display:flex;gap:8px;align-items:center;font-size:13px;flex:none;max-width:44vw}
 .th img{width:40px;height:52px;object-fit:cover;border-radius:6px}
 #stat{padding:10px 16px;text-align:center;font-weight:600;background:rgba(0,0,0,.55)}
@@ -113,6 +119,15 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
   <div class="thumbs" id="thumbs"></div>
   <div class="bot"><button id="done">Done</button><button id="snap" aria-label="Scan now"></button><button id="pause">Pause</button></div>
 </div>
+<div id="editDlg" class="editdlg" role="dialog" aria-label="Edit photo">
+  <div class="editbox">
+    <div class="editcanvaswrap" id="editWrap"><canvas id="editCv"></canvas><div id="cropSel"></div></div>
+    <p class="note" style="margin:0">Drag on the photo to crop. Rotate as needed, then save.</p>
+    <div class="r2"><button id="rotL">⟲ Rotate left</button><button id="rotR">Rotate right ⟳</button></div>
+    <div class="r2"><button id="cropReset">Reset crop</button><button id="editCancel">Cancel</button></div>
+    <button class="pri" id="editSave" style="width:100%">Save changes</button>
+  </div>
+</div>
 <input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
 
 <script src="config.js"></script>
@@ -142,6 +157,47 @@ function shrink(src){return new Promise(function(res){
   var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78))};
   im.onerror=function(){res(null)};im.src=src})}
 function addItem(img,cat,label,color,gender){var it={id:uid(),loc:S.cur,img:img,label:label||"",cat:cat||"",color:color||"",brand:"",size:"",gender:gender||"",ts:Date.now()};S.items.push(it);put("items",it);return it}
+
+/* photo editor: rotate and crop a saved item's photo */
+var editItem=null,editSrcCanvas=null,editRotCanvas=null,editRot=0,editCropRect=null,editDrag=null;
+function rotatedCanvas(src,deg){deg=((deg%360)+360)%360;if(!deg)return src;
+  var rad=deg*Math.PI/180,sw=src.width,sh=src.height,swap=deg===90||deg===270,w=swap?sh:sw,h=swap?sw:sh;
+  var t=document.createElement("canvas");t.width=w;t.height=h;var x=t.getContext("2d");
+  x.translate(w/2,h/2);x.rotate(rad);x.drawImage(src,-sw/2,-sh/2);return t}
+function drawCropOverlay(){var cv=$("editCv"),box=$("cropSel");if(!cv||!box)return;
+  if(!editCropRect||!cv.clientWidth){box.style.display="none";return}
+  var sx=cv.clientWidth/cv.width,sy=cv.clientHeight/cv.height;
+  box.style.display="block";box.style.left=(editCropRect.x*sx)+"px";box.style.top=(editCropRect.y*sy)+"px";
+  box.style.width=(editCropRect.w*sx)+"px";box.style.height=(editCropRect.h*sy)+"px"}
+function renderEditPreview(){editRotCanvas=rotatedCanvas(editSrcCanvas,editRot);
+  var cv=$("editCv");cv.width=editRotCanvas.width;cv.height=editRotCanvas.height;
+  cv.getContext("2d").drawImage(editRotCanvas,0,0);drawCropOverlay()}
+function openEditor(id){var it=S.items.filter(function(x){return x.id===id})[0];if(!it)return;
+  var im=new Image();im.onload=function(){
+    var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+    editItem=it;editSrcCanvas=c;editRot=0;editCropRect=null;renderEditPreview();$("editDlg").classList.add("on")};
+  im.onerror=function(){say("Couldn’t open that photo for editing.")};
+  im.src=it.img}
+function editPt(e){var cv=$("editCv"),r=cv.getBoundingClientRect();
+  var t=e.touches&&e.touches[0];var cx=t?t.clientX:e.clientX,cy=t?t.clientY:e.clientY;
+  var x=(cx-r.left)*(cv.width/r.width),y=(cy-r.top)*(cv.height/r.height);
+  return{x:Math.max(0,Math.min(cv.width,x)),y:Math.max(0,Math.min(cv.height,y))}}
+(function(){var w=$("editWrap");
+  w.addEventListener("pointerdown",function(e){if(!editRotCanvas)return;e.preventDefault();var p=editPt(e);editDrag={x0:p.x,y0:p.y}});
+  w.addEventListener("pointermove",function(e){if(!editDrag)return;e.preventDefault();var p=editPt(e);
+    editCropRect={x:Math.min(editDrag.x0,p.x),y:Math.min(editDrag.y0,p.y),w:Math.abs(p.x-editDrag.x0),h:Math.abs(p.y-editDrag.y0)};drawCropOverlay()});
+  window.addEventListener("pointerup",function(){if(editDrag&&editCropRect&&(editCropRect.w<10||editCropRect.h<10))editCropRect=null;editDrag=null;drawCropOverlay()})})();
+$("rotL").onclick=function(){editRot=(editRot+270)%360;editCropRect=null;renderEditPreview()};
+$("rotR").onclick=function(){editRot=(editRot+90)%360;editCropRect=null;renderEditPreview()};
+$("cropReset").onclick=function(){editCropRect=null;drawCropOverlay()};
+$("editCancel").onclick=function(){$("editDlg").classList.remove("on");editItem=null;editSrcCanvas=null;editRotCanvas=null};
+$("editSave").onclick=function(){if(!editItem||!editRotCanvas)return;
+  var rect=editCropRect,out=editRotCanvas;
+  if(rect&&rect.w>10&&rect.h>10){out=document.createElement("canvas");out.width=Math.round(rect.w);out.height=Math.round(rect.h);
+    out.getContext("2d").drawImage(editRotCanvas,rect.x,rect.y,rect.w,rect.h,0,0,out.width,out.height)}
+  var it=editItem;
+  shrink(out.toDataURL("image/jpeg",.9)).then(function(d){if(!d)return;it.img=d;put("items",it);render();
+    $("editDlg").classList.remove("on");editItem=null;editSrcCanvas=null;editRotCanvas=null})};
 
 /* render */
 function fld(i,f,ph){return'<input data-i="'+i.id+'" data-f="'+f+'" value="'+esc(i[f]||"")+'" placeholder="'+ph+'" aria-label="'+ph+'">'}
@@ -184,7 +240,7 @@ function render(){
   else if(!shown.length)h+='<div class="empty">No pieces match “'+esc(S.q)+'”.</div>';
   else{h+='<div class="grid">';shown.forEach(function(i){
     h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2">'+sel(i,"cat",CATS,"Type")+sel(i,"gender",["Men","Women"],"Gender")+'</div><div class="r2">'+fld(i,"color","Colour")+fld(i,"brand","Brand")+'</div><div class="r2">'+fld(i,"size","Size")+'</div><input data-l="'+i.id+'" value="'+esc(i.label)+'" placeholder="Note" aria-label="Note"><div class="row"><select data-m="'+i.id+'" aria-label="Move to another place"><option value="">Move to…</option>'+
-    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><button class="danger" data-d="'+i.id+'" aria-label="Delete photo">✕</button></div></div></div>'});h+='</div>'}
+    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="danger" data-d="'+i.id+'" aria-label="Delete photo">✕</button></div></div></div>'});h+='</div>'}
   v.innerHTML=h;
   $("live").onclick=openCam;$("cf").onchange=function(e){S.cat=e.target.value;render()};$("gf").onchange=function(e){S.gen=e.target.value;render()};$("pick").onclick=function(){$("file").click()};
   $("q").oninput=function(e){S.q=e.target.value;var pos=e.target.selectionStart;render();var n=$("q");n.focus();n.setSelectionRange(pos,pos)};
@@ -197,6 +253,7 @@ function render(){
   v.querySelectorAll("[data-m]").forEach(function(e){e.onchange=function(){if(!e.value)return;var it=S.items.filter(function(i){return i.id===e.dataset.m})[0];it.loc=e.value;put("items",it);render()}});
   v.querySelectorAll("[data-c]").forEach(function(e){e.onchange=function(){var it=S.items.filter(function(i){return i.id===e.dataset.c})[0];it.cat=e.value;put("items",it);render()}});
   v.querySelectorAll("[data-f]").forEach(function(e){e.onchange=function(){var it=S.items.filter(function(x){return x.id===e.dataset.i})[0];it[e.dataset.f]=e.value.trim();put("items",it);if(e.tagName==="SELECT")render()}});
+  v.querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){openEditor(e.dataset.x)}});
   v.querySelectorAll("[data-d]").forEach(function(e){e.onclick=function(){S.items=S.items.filter(function(i){return i.id!==e.dataset.d});del("items",e.dataset.d);render()}});
 }
 
@@ -229,8 +286,9 @@ function renderDash(){
     h+='</div>'}
   if(!items.length)h+='<div class="empty"><strong>No pieces match these filters</strong>Try widening your search.</div>';
   else if(photoItems.length){h+='<div class="grid">';photoItems.forEach(function(i){var ln=(S.locs.filter(function(l){return l.id===i.loc})[0]||{}).name||"";
-    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span><span>'+esc(i.brand||"")+'</span></div>'+(i.size?'<div class="r2"><span>Size '+esc(i.size)+'</span></div>':'')+'<span class="note">'+esc(ln)+(i.label?" · "+esc(i.label):"")+'</span></div></div>'});h+='</div>'}
+    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span><span>'+esc(i.brand||"")+'</span></div>'+(i.size?'<div class="r2"><span>Size '+esc(i.size)+'</span></div>':'')+'<span class="note">'+esc(ln)+(i.label?" · "+esc(i.label):"")+'</span><button data-x="'+i.id+'" aria-label="Edit photo" style="margin-top:4px">✎ Edit photo</button></div></div>'});h+='</div>'}
   v.innerHTML=h;
+  v.querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){openEditor(e.dataset.x)}});
   $("dloc").onchange=function(e){d.loc=e.target.value;render()};
   $("dcat").onchange=function(e){d.cat=e.target.value;render()};
   $("dgen").onchange=function(e){d.gen=e.target.value;render()};
