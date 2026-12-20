@@ -38,10 +38,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600;letter-spacing:.01em}
 button.danger{color:var(--danger)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.tab{flex:none;position:relative;padding:10px 18px 10px 32px;border-radius:999px;white-space:nowrap}
-.tab::before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--dot,var(--line))}
+.tab{flex:none;position:relative;padding:10px 18px;border-radius:999px;white-space:nowrap}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab[aria-selected="true"]::before{box-shadow:0 0 0 2px var(--bg)}
+.tab .locn{font-weight:600}
 .tab b{font-weight:600;opacity:.6;margin-left:6px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
 .bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
@@ -220,8 +219,7 @@ function render(){
   if(S.locs.length){var db2=document.createElement("button");db2.className="tab";db2.setAttribute("role","tab");db2.setAttribute("aria-selected",S.mode==="dashboard");
     db2.textContent="Dashboard";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
   S.locs.forEach(function(l){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",S.mode==="locations"&&l.id===S.cur);
-    b.style.setProperty("--dot",locColor(l.id));
-    b.innerHTML=esc(l.name)+"<b>"+count(l.id)+"</b>";b.onclick=function(){S.mode="locations";S.cur=l.id;S.q="";S.cat="";S.gen="";S.confirmDel=false;render()};t.appendChild(b)});
+    b.innerHTML='<span class="locn" style="color:'+locColor(l.id)+'">'+esc(l.name)+'</span>'+"<b>"+count(l.id)+"</b>";b.onclick=function(){S.mode="locations";S.cur=l.id;S.q="";S.cat="";S.gen="";S.confirmDel=false;render()};t.appendChild(b)});
   var p=document.createElement("button");p.className="tab";p.textContent="Add a place";p.onclick=function(){S.mode="locations";S.adding=true;render();var e=$("nl");if(e)e.focus()};t.appendChild(p);
   var v=$("view"),h="";
   if(S.adding||!S.locs.length){
@@ -236,7 +234,7 @@ function render(){
   var items=S.items.filter(function(i){return i.loc===loc.id}).sort(function(a,b){return b.ts-a.ts});
   var q=S.q.toLowerCase(),cs={};items.forEach(function(i){if(i.cat)cs[i.cat]=(cs[i.cat]||0)+1});if(S.cat&&!cs[S.cat])S.cat="";
   var shown=items.filter(function(i){return(!q||[i.label,i.cat,i.color,i.brand,i.size,i.gender].join(" ").toLowerCase().indexOf(q)>-1)&&(!S.cat||i.cat===S.cat)&&(!S.gen||i.gender===S.gen)});
-  h+='<div class="hd"><h2><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:'+locColor(loc.id)+';margin-right:8px;vertical-align:middle"></i>'+esc(loc.name)+'</h2><div><button id="ren">Rename</button> <button id="rm" class="danger">'+(S.confirmDel?'Tap again to delete place and photos':'Delete place')+'</button></div></div>';
+  h+='<div class="hd"><h2 style="color:'+locColor(loc.id)+'">'+esc(loc.name)+'</h2><div><button id="ren">Rename</button> <button id="rm" class="danger">'+(S.confirmDel?'Tap again to delete place and photos':'Delete place')+'</button></div></div>';
   h+='<div class="bar"><button class="pri" id="live">Open live camera</button><button id="pick">Take or pick photos</button><input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'"><select id="cf" aria-label="Filter by type" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">All types</option>'+Object.keys(cs).map(function(c){return'<option value="'+esc(c)+'"'+(c===S.cat?" selected":"")+'>'+esc(c)+" ("+cs[c]+")</option>"}).join("")+'</select><select id="gf" aria-label="Filter by gender" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">All genders</option><option'+(S.gen==="Men"?" selected":"")+'>Men</option><option'+(S.gen==="Women"?" selected":"")+'>Women</option></select></div>';
   if(!items.length)h+='<div class="empty"><strong>Nothing here yet</strong>Open the live camera and snap each piece as you hold it up.</div>';
   else if(!shown.length)h+='<div class="empty">No pieces match “'+esc(S.q)+'”.</div>';
@@ -291,12 +289,12 @@ function renderDash(){
     h+='<div class="grid" style="margin-bottom:16px">';
     Object.keys(byCat).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:a.toLowerCase()>b.toLowerCase()?1:0}).forEach(function(c){var list=byCat[c],byLoc={};
       list.forEach(function(i){var k=i.loc;byLoc[k]=byLoc[k]||{n:locName(i)||"?",c:0};byLoc[k].c++});
-      var br=Object.keys(byLoc).map(function(k){return byLoc[k]}).sort(function(a,b){return a.n.toLowerCase()<b.n.toLowerCase()?-1:a.n.toLowerCase()>b.n.toLowerCase()?1:0}).map(function(p,idx){return '<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+locColor(Object.keys(byLoc)[idx])+';margin-right:3px;vertical-align:middle"></i>'+esc(p.n)+' '+p.c}).join(" · ");
+      var br=Object.keys(byLoc).map(function(k){return{k:k,n:byLoc[k].n,c:byLoc[k].c}}).sort(function(a,b){return a.n.toLowerCase()<b.n.toLowerCase()?-1:a.n.toLowerCase()>b.n.toLowerCase()?1:0}).map(function(p){return '<b style="color:'+locColor(p.k)+'">'+esc(p.n)+'</b> '+p.c}).join(" · ");
       h+='<div class="cnt"><b>'+list.length+'</b><span>'+esc(c)+'</span>'+(br?'<span>'+br+'</span>':'')+'</div>'});
     h+='</div>'}
   if(!items.length)h+='<div class="empty"><strong>No pieces match these filters</strong>Try widening your search.</div>';
   else if(photoItems.length){h+='<div class="grid">';photoItems.forEach(function(i){var ln=locName(i);
-    h+='<div class="card" style="border-left:4px solid '+locColor(i.loc)+'"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span><span>'+esc(i.brand||"")+'</span></div>'+(i.size?'<div class="r2"><span>Size '+esc(i.size)+'</span></div>':'')+'<span class="note"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+locColor(i.loc)+';margin-right:5px;vertical-align:middle"></i>'+esc(ln)+(i.label?" · "+esc(i.label):"")+'</span><button data-x="'+i.id+'" aria-label="Edit photo" style="margin-top:4px">✎ Edit photo</button></div></div>'});h+='</div>'}
+    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span><span>'+esc(i.brand||"")+'</span></div>'+(i.size?'<div class="r2"><span>Size '+esc(i.size)+'</span></div>':'')+'<span class="note"><b style="color:'+locColor(i.loc)+'">'+esc(ln)+'</b>'+(i.label?" · "+esc(i.label):"")+'</span><button data-x="'+i.id+'" aria-label="Edit photo" style="margin-top:4px">✎ Edit photo</button></div></div>'});h+='</div>'}
   v.innerHTML=h;
   v.querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){openEditor(e.dataset.x)}});
   $("dloc").onchange=function(e){d.loc=e.target.value;render()};
