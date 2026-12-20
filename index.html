@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A private family wardrobe inventory, styled like a boutique app. Add each house or place where you keep clothes, then use the live camera to snap photos of garments one after another, building a visual record per location. Move or label items, and browse them in photo grids. Also known as a closet organizer or clothing tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--surf:#fff;--ink:#141414;--mute:#6e6e6e;--line:#e4e4e4;--acc:#141414;--accink:#fff;--danger:#c0392b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -16,9 +16,9 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
-h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.08;margin:4px 0 4px;font-weight:600;letter-spacing:-.005em}
-h2{font-family:"Playfair Display",Georgia,serif;font-weight:600}
-.sub{color:var(--mute);margin:0 0 18px;font-style:italic}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:clamp(26px,6vw,40px);line-height:1.04;margin:4px 0 4px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.sub{color:var(--mute);margin:0 0 22px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .topbar h1{flex:1;min-width:0}
 .topactions{display:flex;gap:8px;align-items:center;flex:none;padding-top:6px}
@@ -33,45 +33,43 @@ body.gated .topbar{justify-content:center}
 body.gated #acctWrap{position:static}
 body.gated #acct{position:static;display:block;width:auto;box-shadow:none}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:9px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:3px;padding:9px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-weight:600;letter-spacing:.02em}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600;letter-spacing:.01em}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 button.danger{color:var(--danger)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.tab{flex:none;position:relative;padding:10px 18px;border-radius:999px;white-space:nowrap}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab .locn{font-weight:600}
-.tab b{font-weight:600;opacity:.6;margin-left:6px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
-.bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.tab{flex:none;position:relative;padding:8px 2px;border:none;background:transparent;border-radius:0;white-space:nowrap;font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:13px;border-bottom:2px solid transparent}
+.tab[aria-selected="true"]{background:transparent;color:var(--ink);border-color:var(--ink)}
+.tab .locn{font-weight:700}
+.tab b{font-weight:600;opacity:.55;margin-left:6px;letter-spacing:0;text-transform:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 20px}
+.bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--surf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:none}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
-.card .meta{padding:8px;display:grid;gap:6px}
-.card input,.card select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 8px;font-size:16px;min-height:44px}
+.card .meta{padding:10px;display:grid;gap:6px}
+.card input,.card select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:2px;padding:9px 8px;font-size:16px;min-height:44px}
 .card input:hover,.card select:hover{border-color:var(--line)}
-.card .row{display:flex;gap:4px;flex-wrap:wrap}
+.card .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .card .row select{flex:1 1 90px;min-width:70px}
-.card .row button{padding:8px 10px;font-size:14px;flex:none;min-height:44px}
-.imgwrap{position:relative}
-.delcorner{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;padding:0;border:none;border-radius:50%;background:var(--danger);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;line-height:1}
-.delcorner:hover{filter:brightness(.9)}
+.card .row button{padding:8px 10px;font-size:14px;flex:none;min-height:44px;letter-spacing:0}
+.card .row .btngrp{display:flex;gap:4px;flex:none;margin-left:auto}
 .r2{display:flex;gap:4px}.r2>*{flex:1 1 0;min-width:0}
 .acct{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:grid;gap:8px;font-size:15px}
-.acct input{padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;margin-bottom:6px}
+.acct input{padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:3px;background:var(--bg);width:100%;margin-bottom:6px}
 details.acct summary{cursor:pointer;font-weight:600}
-.empty{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--mute)}
-.empty strong{display:block;color:var(--ink);font-size:22px;margin-bottom:4px;font-family:"Playfair Display",Georgia,serif;font-weight:600}
+.empty{border:1px solid var(--line);border-radius:4px;padding:48px 20px;text-align:center;color:var(--mute)}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
 .add{display:flex;gap:8px;margin:6px 0 14px}
-.add input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
-.hd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px;flex-wrap:wrap}
-.hd h2{margin:0;font-size:22px}
+.add input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surf)}
+.hd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:4px 0 18px;flex-wrap:wrap}
+.hd h2{margin:0;font-size:20px}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
 body.gated main{max-width:420px;padding-top:min(18vh,120px)}
 body.gated .acct{margin-bottom:0}
-.cnt{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.cnt b{font-size:34px;line-height:1;font-family:"Playfair Display",Georgia,serif}
-.cnt span{color:var(--mute);font-size:14px}
+.cnt{background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:2px;box-shadow:none}
+.cnt b{font-size:32px;line-height:1;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800}
+.cnt span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .card .meta span{font-size:14px}
 .card .meta .note{margin:0;font-size:13px}
 #cam{position:fixed;inset:0;height:100dvh;z-index:50;background:#000;display:none;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -81,7 +79,7 @@ body.gated .acct{margin-bottom:0}
 #cam button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
 #snap{width:72px;height:72px;border-radius:50%;background:#fff!important;border:5px solid rgba(255,255,255,.5)!important;padding:0}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
-#msg{padding:10px 14px;border-radius:10px;background:var(--surf);border:1px solid var(--line);margin-bottom:12px;display:none}
+#msg{padding:10px 14px;border-radius:3px;background:var(--surf);border:1px solid var(--line);margin-bottom:12px;display:none}
 .thumbs{display:flex;gap:10px;overflow:hidden;padding:8px 16px;background:rgba(0,0,0,.55)}
 .thumbs:empty{display:none}
 .editdlg{position:fixed;inset:0;background:rgba(20,20,20,.82);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
@@ -205,7 +203,7 @@ $("editSave").onclick=function(){if(!editItem||!editRotCanvas)return;
 function fld(i,f,ph){return'<input data-i="'+i.id+'" data-f="'+f+'" value="'+esc(i[f]||"")+'" placeholder="'+ph+'" aria-label="'+ph+'">'}
 function sel(i,f,opts,ph){return'<select data-i="'+i.id+'" data-f="'+f+'" aria-label="'+ph+'"><option value="">'+ph+'</option>'+opts.map(function(c){return'<option'+(c===i[f]?" selected":"")+">"+c+"</option>"}).join("")+"</select>"}
 function personName(id){return(S.people.filter(function(p){return p.id===id})[0]||{}).name||""}
-function selWho(i){return'<select data-w="'+i.id+'" aria-label="Whose"><option value="">Whose</option>'+
+function selWho(i){return'<select data-w="'+i.id+'" aria-label="Person"><option value="">Person</option>'+
   S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===i.who?" selected":"")+'>'+esc(p.name)+"</option>"}).join("")+
   '<option value="__add">+ Add a person</option></select>'}
 function count(id){return S.items.filter(function(i){return i.loc===id}).length}
@@ -247,8 +245,8 @@ function render(){
   if(!items.length)h+='<div class="empty"><strong>Nothing here yet</strong>Open the live camera and snap each piece as you hold it up.</div>';
   else if(!shown.length)h+='<div class="empty">No pieces match “'+esc(S.q)+'”.</div>';
   else{h+='<div class="grid">';shown.forEach(function(i){
-    h+='<div class="card"><div class="imgwrap"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><button class="delcorner" data-d="'+i.id+'" aria-label="Delete photo">✕</button></div><div class="meta"><div class="r2">'+sel(i,"cat",CATS,"Type")+sel(i,"gender",["Men","Women"],"Gender")+'</div><div class="r2">'+selWho(i)+'</div><div class="r2">'+fld(i,"color","Colour")+fld(i,"size","Size")+'</div><div class="r2">'+fld(i,"brand","Brand")+'</div><input data-l="'+i.id+'" value="'+esc(i.label)+'" placeholder="Note" aria-label="Note"><div class="row"><select data-m="'+i.id+'" aria-label="Move to another place"><option value="">Move to…</option>'+
-    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="pri" data-ok="'+i.id+'" aria-label="Save changes">✓</button></div></div></div>'});h+='</div>'}
+    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2">'+sel(i,"cat",CATS,"Type")+sel(i,"gender",["Men","Women"],"Gender")+'</div><div class="r2">'+selWho(i)+'</div><div class="r2">'+fld(i,"color","Colour")+fld(i,"size","Size")+'</div><div class="r2">'+fld(i,"brand","Brand")+'</div><input data-l="'+i.id+'" value="'+esc(i.label)+'" placeholder="Note" aria-label="Note"><div class="row"><select data-m="'+i.id+'" aria-label="Move to another place"><option value="">Move to…</option>'+
+    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><div class="btngrp"><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="danger" data-d="'+i.id+'" aria-label="Delete photo">✕</button><button class="pri" data-ok="'+i.id+'" aria-label="Save changes">✓</button></div></div></div></div>'});h+='</div>'}
   v.innerHTML=h;
   $("live").onclick=openCam;$("cf").onchange=function(e){S.cat=e.target.value;render()};$("gf").onchange=function(e){S.gen=e.target.value;render()};$("pick").onclick=function(){$("file").click()};
   $("tagwho").onchange=function(e){if(e.target.value==="__add"){var n=prompt("Family member’s name?");n=n&&n.trim();if(!n){render();return}
@@ -300,7 +298,7 @@ function renderDash(){
     '<select id="dloc" aria-label="Filter by place" '+selSty+'><option value="">Location</option>'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===d.loc?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'</select>'+
     '<select id="dcat" aria-label="Filter by type" '+selSty+'><option value="">Category</option>'+cats.map(function(c){return'<option'+(c===d.cat?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
     '<select id="dgen" aria-label="Filter by gender" '+selSty+'><option value="">Gender</option><option'+(d.gen==="Men"?" selected":"")+'>Men</option><option'+(d.gen==="Women"?" selected":"")+'>Women</option></select>'+
-    '<select id="dwho" aria-label="Filter by family member" '+selSty+'><option value="">Whose</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===d.who?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
+    '<select id="dwho" aria-label="Filter by person" '+selSty+'><option value="">Person</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===d.who?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
     '<select id="dcol" aria-label="Filter by colour" '+selSty+'><option value="">Color</option>'+colors.map(function(c){return'<option'+(c===d.color?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
     '<select id="dbr" aria-label="Filter by brand" '+selSty+'><option value="">Brand</option>'+brands.map(function(c){return'<option'+(c===d.brand?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
     '<select id="dsz" aria-label="Filter by size" '+selSty+'><option value="">Size</option>'+sizes.map(function(c){return'<option'+(c===d.size?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
@@ -316,9 +314,8 @@ function renderDash(){
     h+='</div>'}
   if(!items.length)h+='<div class="empty"><strong>No pieces match these filters</strong>Try widening your search.</div>';
   else if(photoItems.length){h+='<div class="grid">';photoItems.forEach(function(i){var ln=locName(i),wn=personName(i.who);
-    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span>'+(i.size?'<span>Size '+esc(i.size)+'</span>':'')+'</div><div class="r2"><span>'+esc(i.brand||"")+'</span></div><span class="note"><b style="color:'+locColor(i.loc)+'">'+esc(ln)+'</b>'+(wn?" · "+esc(wn):"")+(i.label?" · "+esc(i.label):"")+'</span><button data-x="'+i.id+'" aria-label="Edit photo" style="margin-top:4px">✎ Edit photo</button></div></div>'});h+='</div>'}
+    h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2"><span>'+esc(i.cat||"")+'</span><span>'+esc(i.gender||"")+'</span></div><div class="r2"><span>'+esc(i.color||"")+'</span>'+(i.size?'<span>Size '+esc(i.size)+'</span>':'')+'</div><div class="r2"><span>'+esc(i.brand||"")+'</span></div><span class="note"><b style="color:'+locColor(i.loc)+'">'+esc(ln)+'</b>'+(wn?" · "+esc(wn):"")+(i.label?" · "+esc(i.label):"")+'</span></div></div>'});h+='</div>'}
   v.innerHTML=h;
-  v.querySelectorAll("[data-x]").forEach(function(e){e.onclick=function(){openEditor(e.dataset.x)}});
   $("dloc").onchange=function(e){d.loc=e.target.value;render()};
   $("dcat").onchange=function(e){d.cat=e.target.value;render()};
   $("dgen").onchange=function(e){d.gen=e.target.value;render()};
