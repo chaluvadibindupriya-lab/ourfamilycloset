@@ -344,7 +344,12 @@ function openCam(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Live camera isn’t available in this view. Use Take or pick photos instead, which opens your phone’s camera.");return}
   var loc=S.locs.filter(function(l){return l.id===S.cur})[0];mode="item";lastItem=null;$("logo").textContent="Read label";walking=false;$("walk").textContent="Walk mode: Off";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;lastScan=0;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name;status("Show a piece of clothing");
   start().then(function(){$("cam").classList.add("on");timer=setInterval(tick,400)}).catch(function(er){stop();say("The camera didn’t open ("+((er&&er.name)||"unknown error")+"). Allow camera access for this page, or use Take or pick photos to take pictures with your phone’s camera.")})}
-$("snap").onclick=function(){if(mode==="logo"){if(!busy)readLogo()}else scan()};
+$("snap").onclick=function(){
+  if(mode==="logo"){if(!busy)readLogo();return}
+  if(busy)return;
+  var s=sig();
+  if(lastSig&&s&&diff(s,lastSig)<6){status("That looks like the same piece as before — move to the next item, then tap again","err");return}
+  scan()};
 $("pause").onclick=function(){paused=!paused;$("pause").textContent=paused?"Resume":"Pause";if(!paused){still=0;prev=null;status("Show a piece of clothing")}else status("Paused")};
 $("flip").onclick=function(){facing=facing==="environment"?"user":"environment";start().catch(function(){})};
 $("done").onclick=function(){stop();$("cam").classList.remove("on");say(shots?"Added "+shots+" piece"+(shots>1?"s":"")+". Fix any type or label below.":"");render()};
