@@ -19,6 +19,19 @@ main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
 h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.08;margin:4px 0 4px;font-weight:600;letter-spacing:-.005em}
 h2{font-family:"Playfair Display",Georgia,serif;font-weight:600}
 .sub{color:var(--mute);margin:0 0 18px;font-style:italic}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.topbar h1{flex:1;min-width:0}
+.topactions{display:flex;gap:8px;align-items:center;flex:none;padding-top:6px}
+.iconbtn{border-radius:999px;min-height:40px;padding:8px 16px;font-size:14px;white-space:nowrap}
+#addbtn{font-size:20px;line-height:1;font-weight:700;min-width:40px;padding:8px 14px}
+.dropwrap{position:relative}
+#acct{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,86vw);z-index:30;display:none;box-shadow:0 6px 20px rgba(38,34,32,.14);margin-bottom:0}
+#acct.open{display:block}
+#addMenu{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,86vw);z-index:30;box-shadow:0 6px 20px rgba(38,34,32,.14)}
+body.gated #addWrap{display:none}
+body.gated .topbar{justify-content:center}
+body.gated #acctWrap{position:static}
+body.gated #acct{position:static;display:block;width:auto;box-shadow:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:9px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -79,9 +92,14 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 </head>
 <body>
 <main>
-<h1 id="h1">Digital Family Closet</h1>
+<div class="topbar">
+  <h1 id="h1">Digital Family Closet</h1>
+  <div class="topactions" id="topactions">
+    <div class="dropwrap" id="acctWrap"><button id="acctbtn" class="iconbtn">Sign in</button><div id="acct"></div></div>
+    <div class="dropwrap" id="addWrap"><button id="addbtn" class="iconbtn pri" aria-label="Add items" title="Add items">+</button></div>
+  </div>
+</div>
 <p class="sub" id="subp">One tab per place. Open the camera and show each piece — it's identified and filed under that place automatically.</p>
-<div id="acct"></div>
 <div id="msg" role="status"></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Locations"></div>
 <div id="view"></div>
@@ -103,7 +121,7 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){
-var S={locs:[],items:[],cur:null,q:"",adding:false,confirmDel:false,mode:"locations",dash:{loc:"",cat:"",gen:"",color:"",brand:"",size:"",q:""}},db=null,mem=false;
+var S={locs:[],items:[],cur:null,q:"",adding:false,confirmDel:false,mode:"dashboard",dash:{loc:"",cat:"",gen:"",color:"",brand:"",size:"",q:""}},db=null,mem=false;
 var $=function(id){return document.getElementById(id)};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -396,8 +414,10 @@ async function afterIn(){var prev=null;try{prev=localStorage.getItem("wb_uid")}c
   if(prev&&prev!==user.id){S.locs=[];S.items=[];S.cur=null;["locs","items","tomb"].forEach(function(st){try{db.transaction(st,"readwrite").objectStore(st).clear()}catch(e){}})}
   else if(!prev){S.locs.forEach(function(l){l.dirty=1;put("locs",l,1)});S.items.forEach(function(i){i.dirty=1;put("items",i,1)})}
   try{localStorage.setItem("wb_uid",user.id)}catch(e){}
-  acctUI();await sync()}
-function acctUI(){var a=$("acct");if(!a)return;
+  acctUI();var ac=$("acct");if(ac)ac.classList.remove("open");await sync()}
+function updateAcctBtn(){var b=$("acctbtn");if(!b)return;
+  b.textContent=(!cfg()||!window.supabase)?"Sync":(user?(uName(user.email)||"Account"):"Sign in")}
+function acctUI(){var a=$("acct");if(!a)return;updateAcctBtn();
   if(!cfg()||!window.supabase){a.innerHTML='<details class="acct"><summary>Sync across devices</summary><p>Paste your Supabase project details (see the README). They stay in this browser.</p><input id="su" placeholder="Project URL, https://xxxx.supabase.co"><input id="sk" placeholder="Anon public key"><button class="pri" id="ssave">Save and continue</button></details>';
     $("ssave").onclick=function(){var u=$("su").value.trim(),k=$("sk").value.trim();if(!u||!k)return;try{localStorage.setItem("wb_url",u);localStorage.setItem("wb_key",k)}catch(e){}location.reload()};return}
   if(!user){a.innerHTML='<div class="acct"><b>Sign in to sync</b><p class="note" style="margin:0 0 6px">Make up a username and password, then share both with your family — everyone who signs in with the same one sees the same wardrobe.</p><div><input id="se" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="sp" type="password" placeholder="Password" autocomplete="current-password"></div><div class="r2"><button class="pri" id="sin">Sign in</button><button id="sup">Create account</button></div></div>';
@@ -408,6 +428,24 @@ function acctUI(){var a=$("acct");if(!a)return;
     $("sin").onclick=function(){go(false)};$("sup").onclick=function(){go(true)};return}
   a.innerHTML='<div class="acct"><span>Signed in as '+esc(uName(user.email)||"")+' · <span id="sst">'+esc(stText)+'</span></span><div class="r2"><button id="snow">Sync now</button><button id="sout">Sign out</button></div></div>';
   $("snow").onclick=function(){sync()};$("sout").onclick=async function(){await sb.auth.signOut();user=null;stText="";acctUI()}}
+function closeAddMenu(){var m=$("addMenu");if(m)m.remove()}
+function openAddMenu(){
+  closeAddMenu();
+  var html=!S.locs.length?
+    '<div class="acct" id="addMenu"><b>Add your first place</b><p class="note" style="margin:0 0 6px">Name a house or place where you keep clothes.</p><div class="r2"><input id="aml" placeholder="Name this place" maxlength="40"><button class="pri" id="amgo">Add place</button></div></div>':
+    '<div class="acct" id="addMenu"><b>Add items to…</b><select id="amsel" aria-label="Place">'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===S.cur?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'<option value="__new">+ New place…</option></select><div class="r2"><button class="pri" id="amcam">Open live camera</button><button id="ampick">Take or pick photos</button></div></div>';
+  $("addWrap").insertAdjacentHTML("beforeend",html);
+  if(!S.locs.length){
+    $("amgo").onclick=function(){var n=$("aml").value.trim();if(!n)return;var l={id:uid(),name:n};S.locs.push(l);put("locs",l);S.cur=l.id;closeAddMenu();render();openCam()};
+    return}
+  $("amsel").onchange=function(){if($("amsel").value==="__new"){closeAddMenu();S.mode="locations";S.adding=true;render();var e=$("nl");if(e)e.focus()}};
+  $("amcam").onclick=function(){var v=$("amsel").value;if(v&&v!=="__new"){S.cur=v;S.mode="locations"}closeAddMenu();render();openCam()};
+  $("ampick").onclick=function(){var v=$("amsel").value;if(v&&v!=="__new"){S.cur=v;S.mode="locations"}closeAddMenu();render();$("file").click()}}
+$("acctbtn").onclick=function(e){e.stopPropagation();closeAddMenu();$("acct").classList.toggle("open")};
+$("addbtn").onclick=function(e){e.stopPropagation();if($("addMenu")){closeAddMenu();return}$("acct").classList.remove("open");openAddMenu()};
+document.addEventListener("click",function(e){
+  if(!e.target.closest("#acctWrap")){var a=$("acct");if(a)a.classList.remove("open")}
+  if(!e.target.closest("#addWrap"))closeAddMenu()});
 async function initSync(){var c=cfg();
   if(c&&window.supabase){try{sb=window.supabase.createClient(c.u,c.k);var g=await sb.auth.getSession();if(g.data&&g.data.session)user=g.data.session.user}catch(e){stText="Sync unavailable: "+((e&&e.message)||e)}}
   acctUI();if(user)await afterIn();
