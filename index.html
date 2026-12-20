@@ -220,7 +220,7 @@ function render(){
   document.body.classList.remove("gated");
   if(hh)hh.style.display="";if(sp)sp.style.display="";if(fn)fn.style.display="";
   if(S.locs.length){var db2=document.createElement("button");db2.className="tab";db2.setAttribute("role","tab");db2.setAttribute("aria-selected",S.mode==="dashboard");
-    db2.textContent="Dashboard";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
+    db2.textContent="The Collection";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
   S.locs.forEach(function(l){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",S.mode==="locations"&&l.id===S.cur);
     b.innerHTML='<span class="locn" style="color:'+locColor(l.id)+'">'+esc(l.name)+'</span>'+"<b>"+count(l.id)+"</b>";b.onclick=function(){S.mode="locations";S.cur=l.id;S.q="";S.cat="";S.gen="";S.confirmDel=false;render()};t.appendChild(b)});
   var p=document.createElement("button");p.className="tab";p.textContent="Add a place";p.onclick=function(){S.mode="locations";S.adding=true;render();var e=$("nl");if(e)e.focus()};t.appendChild(p);
@@ -281,7 +281,7 @@ function renderDash(){
     var kb=[locName(b),b.cat||"",b.gender||"",b.color||"",b.brand||"",b.size||""].join("\u0001").toLowerCase();
     return ka<kb?-1:ka>kb?1:b.ts-a.ts});
   var selSty='style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"';
-  var h='<div class="hd"><h2>Dashboard</h2></div>';
+  var h='<div class="hd"><h2>The Collection</h2></div>';
   h+='<div class="bar">'+
     '<select id="dloc" aria-label="Filter by place" '+selSty+'><option value="">All places</option>'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===d.loc?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'</select>'+
     '<select id="dcat" aria-label="Filter by type" '+selSty+'><option value="">All types</option>'+cats.map(function(c){return'<option'+(c===d.cat?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
