@@ -73,6 +73,12 @@ body.gated .acct{margin-bottom:0}
 .cnt span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .card .meta span{font-size:14px}
 .card .meta .note{margin:0;font-size:13px}
+.insrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.inslabel{flex:0 0 120px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.instrack{flex:1;min-width:0;height:10px;background:var(--line);border-radius:2px;overflow:hidden}
+.insbar{height:100%;border-radius:2px}
+.insval{flex:0 0 26px;text-align:right;font-size:13px;font-weight:700}
+@media (max-width:560px){.inslabel{flex-basis:88px}}
 #cam{position:fixed;inset:0;height:100dvh;z-index:50;background:#000;display:none;flex-direction:column;color:#fff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #cam.on{display:flex}
 #cam video{flex:1;min-height:0;width:100%;object-fit:cover}
@@ -223,6 +229,8 @@ function render(){
   if(hh)hh.style.display="";if(sp)sp.style.display="";if(fn)fn.style.display="";
   if(S.locs.length){var db2=document.createElement("button");db2.className="tab";db2.setAttribute("role","tab");db2.setAttribute("aria-selected",S.mode==="dashboard");
     db2.textContent="The Collection";db2.onclick=function(){S.mode="dashboard";S.confirmDel=false;render()};t.appendChild(db2)}
+  if(S.items.length){var ib=document.createElement("button");ib.className="tab";ib.setAttribute("role","tab");ib.setAttribute("aria-selected",S.mode==="insights");
+    ib.textContent="Insights";ib.onclick=function(){S.mode="insights";render()};t.appendChild(ib)}
   S.locs.forEach(function(l){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",S.mode==="locations"&&l.id===S.cur);
     b.innerHTML='<span class="locn" style="color:'+locColor(l.id)+'">'+esc(l.name)+'</span>'+"<b>"+count(l.id)+"</b>";b.onclick=function(){S.mode="locations";S.cur=l.id;S.q="";S.cat="";S.confirmDel=false;render()};t.appendChild(b)});
   var p=document.createElement("button");p.className="tab";p.textContent="Add a place";p.onclick=function(){S.mode="locations";S.adding=true;render();var e=$("nl");if(e)e.focus()};t.appendChild(p);
@@ -235,6 +243,7 @@ function render(){
     $("nlgo").onclick=go;$("nl").onkeydown=function(e){if(e.key==="Enter")go()};
     if($("nlx"))$("nlx").onclick=function(){S.adding=false;render()};return}
   if(S.mode==="dashboard"){renderDash();return}
+  if(S.mode==="insights"){renderInsights();return}
   var loc=S.locs.filter(function(l){return l.id===S.cur})[0]||S.locs[0];S.cur=loc.id;
   var items=S.items.filter(function(i){return i.loc===loc.id}).sort(function(a,b){return b.ts-a.ts});
   var q=S.q.toLowerCase(),cs={};items.forEach(function(i){if(i.cat)cs[i.cat]=(cs[i.cat]||0)+1});if(S.cat&&!cs[S.cat])S.cat="";
@@ -322,6 +331,36 @@ function renderDash(){
   $("dbr").onchange=function(e){d.brand=e.target.value;render()};
   $("dsz").onchange=function(e){d.size=e.target.value;render()};
   $("dq").oninput=function(e){d.q=e.target.value;var pos=e.target.selectionStart;render();var n=$("dq");n.focus();n.setSelectionRange(pos,pos)};
+}
+
+/* insights: a small read-only analytics view across the whole collection */
+function barSection(title,rows){
+  if(!rows.length)return"";
+  var mx=0;rows.forEach(function(r){if(r.n>mx)mx=r.n});if(!mx)mx=1;
+  var h='<div class="hd" style="margin:22px 0 10px"><h2>'+esc(title)+'</h2></div>';
+  rows.forEach(function(r){var pct=Math.max(4,Math.round(r.n/mx*100));
+    h+='<div class="insrow"><span class="inslabel">'+esc(r.k||"—")+'</span><div class="instrack"><div class="insbar" style="width:'+pct+'%;background:'+(r.c||"var(--ink)")+'"></div></div><span class="insval">'+r.n+'</span></div>'});
+  return h}
+function topRows(map,n){return Object.keys(map).map(function(k){return{k:k,n:map[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,n||999)}
+function renderInsights(){
+  var v=$("view");
+  if(!S.items.length){v.innerHTML='<div class="empty"><strong>No pieces yet</strong>Add some photos to see insights.</div>';return}
+  var byLoc={},byCat={},byColor={},byWho={},byBrand={};
+  S.items.forEach(function(i){
+    byLoc[i.loc]=(byLoc[i.loc]||0)+1;
+    if(i.cat)byCat[i.cat]=(byCat[i.cat]||0)+1;
+    if(i.color)byColor[i.color]=(byColor[i.color]||0)+1;
+    if(i.brand)byBrand[i.brand]=(byBrand[i.brand]||0)+1;
+    var w=i.who?personName(i.who):"Unassigned";byWho[w]=(byWho[w]||0)+1});
+  var locRows=Object.keys(byLoc).map(function(id){return{k:(S.locs.filter(function(l){return l.id===id})[0]||{}).name||"?",n:byLoc[id],c:locColor(id)}}).sort(function(a,b){return b.n-a.n});
+  var h='<div class="hd"><h2>Insights</h2></div>';
+  h+='<div class="grid" style="margin-bottom:6px"><div class="cnt"><b>'+S.items.length+'</b><span>Total pieces</span></div><div class="cnt"><b>'+S.locs.length+'</b><span>Places</span></div><div class="cnt"><b>'+S.people.length+'</b><span>Family members tracked</span></div></div>';
+  h+=barSection("By location",locRows);
+  h+=barSection("By category",topRows(byCat,6));
+  h+=barSection("By family member",topRows(byWho));
+  h+=barSection("By colour",topRows(byColor,6));
+  h+=barSection("By brand",topRows(byBrand,6));
+  v.innerHTML=h;
 }
 
 /* file fallback */
