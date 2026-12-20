@@ -298,15 +298,11 @@ var BL=BRANDS.map(function(b){return"a photo of the "+b+" logo"}),BMAP={};BRANDS
 var scrP={};
 function loadScript(u){if(!scrP[u])scrP[u]=new Promise(function(res,rej){var e=document.createElement("script");e.src=u;e.onload=res;e.onerror=function(){delete scrP[u];rej(new Error("load"))};document.head.appendChild(e)});return scrP[u]}
 var STOP="cotton polyester wash machine cold made china bangladesh india vietnam turkey size bleach iron dry tumble clean wool viscose elastane nylon spandex linen silk hand warm medium low high only with like colours colors garment material composition fabric outer lining shell cool tag care".split(" ");
-function prepOCR(c){var m=.06,x=c.width*m,y=c.height*m,w=c.width*(1-2*m),h=c.height*(1-2*m);
-  var scale=Math.min(3,Math.max(1,1100/w));
+function prepOCR(c){var m=.04,x=c.width*m,y=c.height*m,w=c.width*(1-2*m),h=c.height*(1-2*m);
+  var scale=Math.min(3,Math.max(1,1200/w));
   var t=document.createElement("canvas");t.width=Math.round(w*scale);t.height=Math.round(h*scale);
-  var ctx=t.getContext("2d");ctx.drawImage(c,x,y,w,h,0,0,t.width,t.height);
-  var id=ctx.getImageData(0,0,t.width,t.height),d=id.data,i,sum=0;
-  for(i=0;i<d.length;i+=4){var g=d[i]*.3+d[i+1]*.59+d[i+2]*.11;d[i]=d[i+1]=d[i+2]=g;sum+=g}
-  var mean=sum/(d.length/4),thr=mean*.9;
-  for(i=0;i<d.length;i+=4){var v=d[i]>thr?255:0;d[i]=d[i+1]=d[i+2]=v}
-  ctx.putImageData(id,0,0);return t}
+  var ctx=t.getContext("2d");ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality="high"}catch(e){}
+  ctx.drawImage(c,x,y,w,h,0,0,t.width,t.height);return t}
 function labelRead(c){return loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js").then(function(){return Tesseract.recognize(prepOCR(c),"eng")}).then(function(r){
   var d=r.data,text=d.text||"",t=text.toLowerCase().replace(/[^a-z0-9]+/g,""),br="",i;
   for(i=0;i<BRANDS.length;i++){var n=BRANDS[i].toLowerCase().replace(/[^a-z0-9]+/g,"");if(n.length>=3&&t.indexOf(n)>-1){br=BRANDS[i];break}}
@@ -321,7 +317,7 @@ function labelRead(c){return loadScript("https://cdn.jsdelivr.net/npm/tesseract.
 function clipBrand(c){return small(c,448).then(function(bl){var url=URL.createObjectURL(bl);return loadClip().then(function(pipe){return pipe(url,BL)}).then(function(res){URL.revokeObjectURL(url);var top=res.slice().sort(function(a,b){return b.score-a.score})[0];return BMAP[top.label]&&top.score>=.45?BMAP[top.label]:""})})}
 function readLogo(){busy=true;var done=function(){busy=false;still=0};
   status("Focusing…","busy");
-  new Promise(function(r){setTimeout(r,320)}).then(function(){
+  new Promise(function(r){setTimeout(r,550)}).then(function(){
     var c=grab();
     status("Reading label…","busy");
     return labelRead(c).catch(function(){return{brand:"",size:"",note:""}}).then(function(o){if(o.brand)return o;return clipBrand(c).catch(function(){return""}).then(function(b){o.brand=b;return o})}).then(function(o){
