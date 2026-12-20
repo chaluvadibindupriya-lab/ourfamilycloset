@@ -17,7 +17,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
 h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:clamp(26px,6vw,40px);line-height:1.04;margin:4px 0 4px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
-h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:17px}
 .sub{color:var(--mute);margin:0 0 22px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .topbar h1{flex:1;min-width:0}
@@ -42,8 +42,9 @@ button.danger{color:var(--danger)}
 .tab[aria-selected="true"]{background:transparent;color:var(--ink);border-color:var(--ink)}
 .tab .locn{font-weight:700}
 .tab b{font-weight:600;opacity:.55;margin-left:6px;letter-spacing:0;text-transform:none}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 20px}
 .bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:3px;background:var(--surf)}
+.bar select{padding:10px 12px;min-height:44px;font-size:15px;border:1px solid var(--line);border-radius:3px;background:var(--surf);min-width:112px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:none}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
@@ -63,7 +64,7 @@ details.acct summary{cursor:pointer;font-weight:600}
 .add{display:flex;gap:8px;margin:6px 0 14px}
 .add input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surf)}
 .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:4px 0 18px;flex-wrap:wrap}
-.hd h2{margin:0;font-size:20px}
+.hd h2{margin:0;font-size:17px}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
 body.gated main{max-width:420px;padding-top:min(18vh,120px)}
 body.gated .acct{margin-bottom:0}
@@ -239,14 +240,14 @@ function render(){
   var q=S.q.toLowerCase(),cs={};items.forEach(function(i){if(i.cat)cs[i.cat]=(cs[i.cat]||0)+1});if(S.cat&&!cs[S.cat])S.cat="";
   var shown=items.filter(function(i){return(!q||[i.label,i.cat,i.color,i.brand,i.size,i.gender].join(" ").toLowerCase().indexOf(q)>-1)&&(!S.cat||i.cat===S.cat)&&(!S.gen||i.gender===S.gen)});
   h+='<div class="hd"><h2 style="color:'+locColor(loc.id)+'">'+esc(loc.name)+'</h2><div><button id="ren">Rename</button> <button id="rm" class="danger">'+(S.confirmDel?'Tap again to delete place and photos':'Delete place')+'</button></div></div>';
-  h+='<div class="bar"><button class="pri" id="live">Open live camera</button><button id="pick">Take or pick photos</button><input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'"><select id="cf" aria-label="Filter by type" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Category</option>'+Object.keys(cs).map(function(c){return'<option value="'+esc(c)+'"'+(c===S.cat?" selected":"")+'>'+esc(c)+" ("+cs[c]+")</option>"}).join("")+'</select><select id="gf" aria-label="Filter by gender" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Gender</option><option'+(S.gen==="Men"?" selected":"")+'>Men</option><option'+(S.gen==="Women"?" selected":"")+'>Women</option></select>'+
-    '<select id="tagwho" aria-label="Tag new photos as" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"><option value="">Tagging: none</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===S.tagWho?" selected":"")+'>Tagging: '+esc(p.name)+"</option>"}).join("")+'<option value="__add">+ Add a person</option></select></div>';
+  h+='<div class="bar"><button class="pri" id="live">Open live camera</button><button id="pick">Upload photos</button><input type="search" id="q" placeholder="Search" value="'+esc(S.q)+'"><select id="cf" aria-label="Filter by type"><option value="">Category</option>'+Object.keys(cs).map(function(c){return'<option value="'+esc(c)+'"'+(c===S.cat?" selected":"")+'>'+esc(c)+" ("+cs[c]+")</option>"}).join("")+'</select><select id="gf" aria-label="Filter by gender"><option value="">Gender</option><option'+(S.gen==="Men"?" selected":"")+'>Men</option><option'+(S.gen==="Women"?" selected":"")+'>Women</option></select>'+
+    '<select id="tagwho" aria-label="Tag new photos as"><option value="">Tagging: none</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===S.tagWho?" selected":"")+'>Tagging: '+esc(p.name)+"</option>"}).join("")+'<option value="__add">+ Add a person</option></select></div>';
   if(S.tagWho)h+='<div class="note" style="margin:-8px 0 12px">New photos in this place will be tagged as <b style="color:inherit">'+esc(personName(S.tagWho))+'</b> until you change it above.</div>';
   if(!items.length)h+='<div class="empty"><strong>Nothing here yet</strong>Open the live camera and snap each piece as you hold it up.</div>';
   else if(!shown.length)h+='<div class="empty">No pieces match “'+esc(S.q)+'”.</div>';
   else{h+='<div class="grid">';shown.forEach(function(i){
     h+='<div class="card"><img src="'+i.img+'" alt="'+esc(i.label||"Clothing item")+'"><div class="meta"><div class="r2">'+sel(i,"cat",CATS,"Type")+sel(i,"gender",["Men","Women"],"Gender")+'</div><div class="r2">'+selWho(i)+'</div><div class="r2">'+fld(i,"color","Colour")+fld(i,"size","Size")+'</div><div class="r2">'+fld(i,"brand","Brand")+'</div><input data-l="'+i.id+'" value="'+esc(i.label)+'" placeholder="Note" aria-label="Note"><div class="row"><select data-m="'+i.id+'" aria-label="Move to another place"><option value="">Move to…</option>'+
-    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><div class="btngrp"><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="danger" data-d="'+i.id+'" aria-label="Delete photo">✕</button><button class="pri" data-ok="'+i.id+'" aria-label="Save changes">✓</button></div></div></div></div>'});h+='</div>'}
+    S.locs.filter(function(l){return l.id!==loc.id}).map(function(l){return'<option value="'+l.id+'">'+esc(l.name)+'</option>'}).join("")+'</select><div class="btngrp"><button data-x="'+i.id+'" aria-label="Edit photo">✎</button><button class="danger" data-d="'+i.id+'" aria-label="Delete photo">✕</button><button data-ok="'+i.id+'" aria-label="Save changes">✓</button></div></div></div></div>'});h+='</div>'}
   v.innerHTML=h;
   $("live").onclick=openCam;$("cf").onchange=function(e){S.cat=e.target.value;render()};$("gf").onchange=function(e){S.gen=e.target.value;render()};$("pick").onclick=function(){$("file").click()};
   $("tagwho").onchange=function(e){if(e.target.value==="__add"){var n=prompt("Family member’s name?");n=n&&n.trim();if(!n){render();return}
@@ -280,7 +281,7 @@ var SMALLCATS=["Underwear / Socks"];
 function uniq(arr){var o={},r=[];arr.forEach(function(v){if(v&&!o[v]){o[v]=1;r.push(v)}});return r.sort()}
 /* a stable colour per place, so the same place always shows the same colour everywhere */
 var LOCPAL=["#d7263d","#1f6feb","#a8780c","#7a3fd1","#1e8e3a","#c2185b","#0a8a8a","#d9690e","#5c677d","#8a5a3b"];
-function locColor(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return LOCPAL[h%LOCPAL.length]}
+function locColor(id){var idx=S.locs.findIndex(function(l){return l.id===id});if(idx<0)idx=0;return LOCPAL[idx%LOCPAL.length]}
 function renderDash(){
   var v=$("view"),d=S.dash,q=(d.q||"").toLowerCase();
   var cats=uniq(S.items.map(function(i){return i.cat})),colors=uniq(S.items.map(function(i){return i.color})),brands=uniq(S.items.map(function(i){return i.brand})),sizes=uniq(S.items.map(function(i){return i.size}));
@@ -292,16 +293,15 @@ function renderDash(){
     var ka=[locName(a),a.cat||"",a.gender||"",a.color||"",a.brand||"",a.size||""].join("\u0001").toLowerCase();
     var kb=[locName(b),b.cat||"",b.gender||"",b.color||"",b.brand||"",b.size||""].join("\u0001").toLowerCase();
     return ka<kb?-1:ka>kb?1:b.ts-a.ts});
-  var selSty='style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);min-height:44px"';
   var h='';
   h+='<div class="bar">'+
-    '<select id="dloc" aria-label="Filter by place" '+selSty+'><option value="">Location</option>'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===d.loc?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'</select>'+
-    '<select id="dcat" aria-label="Filter by type" '+selSty+'><option value="">Category</option>'+cats.map(function(c){return'<option'+(c===d.cat?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
-    '<select id="dgen" aria-label="Filter by gender" '+selSty+'><option value="">Gender</option><option'+(d.gen==="Men"?" selected":"")+'>Men</option><option'+(d.gen==="Women"?" selected":"")+'>Women</option></select>'+
-    '<select id="dwho" aria-label="Filter by person" '+selSty+'><option value="">Person</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===d.who?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
-    '<select id="dcol" aria-label="Filter by colour" '+selSty+'><option value="">Color</option>'+colors.map(function(c){return'<option'+(c===d.color?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
-    '<select id="dbr" aria-label="Filter by brand" '+selSty+'><option value="">Brand</option>'+brands.map(function(c){return'<option'+(c===d.brand?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
-    '<select id="dsz" aria-label="Filter by size" '+selSty+'><option value="">Size</option>'+sizes.map(function(c){return'<option'+(c===d.size?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
+    '<select id="dloc" aria-label="Filter by place"><option value="">Location</option>'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===d.loc?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'</select>'+
+    '<select id="dcat" aria-label="Filter by type"><option value="">Category</option>'+cats.map(function(c){return'<option'+(c===d.cat?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
+    '<select id="dgen" aria-label="Filter by gender"><option value="">Gender</option><option'+(d.gen==="Men"?" selected":"")+'>Men</option><option'+(d.gen==="Women"?" selected":"")+'>Women</option></select>'+
+    '<select id="dwho" aria-label="Filter by person"><option value="">Person</option>'+S.people.map(function(p){return'<option value="'+p.id+'"'+(p.id===d.who?" selected":"")+'>'+esc(p.name)+'</option>'}).join("")+'</select>'+
+    '<select id="dcol" aria-label="Filter by colour"><option value="">Color</option>'+colors.map(function(c){return'<option'+(c===d.color?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
+    '<select id="dbr" aria-label="Filter by brand"><option value="">Brand</option>'+brands.map(function(c){return'<option'+(c===d.brand?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
+    '<select id="dsz" aria-label="Filter by size"><option value="">Size</option>'+sizes.map(function(c){return'<option'+(c===d.size?" selected":"")+">"+esc(c)+"</option>"}).join("")+'</select>'+
     '<input type="search" id="dq" placeholder="Search" value="'+esc(d.q||"")+'"></div>';
   var photoItems=items.filter(function(i){return SMALLCATS.indexOf(i.cat)<0}),countItems=items.filter(function(i){return SMALLCATS.indexOf(i.cat)>-1});
   if(countItems.length){
@@ -401,9 +401,9 @@ $("walk").onclick=function(){walking=!walking;lastScan=0;lastSig=null;$("walk").
   status(walking?"Slowly pan along your rail, one item at a time":"Show a piece of clothing")};
 function openCam(){
   say("");
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Live camera isn’t available in this view. Use Take or pick photos instead, which opens your phone’s camera.");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Live camera isn’t available in this view. Use Upload photos instead, which opens your phone’s camera.");return}
   var loc=S.locs.filter(function(l){return l.id===S.cur})[0];lastItem=null;walking=false;$("walk").textContent="Walk mode: Off";shots=0;paused=false;busy=false;still=0;prev=null;lastSig=null;lastScan=0;$("thumbs").innerHTML="";$("pause").textContent="Pause";$("camloc").textContent="Adding to "+loc.name+(S.tagWho?" · Tagging as "+personName(S.tagWho):"");status("Show a piece of clothing");
-  start().then(function(){$("cam").classList.add("on");timer=setInterval(tick,400)}).catch(function(er){stop();say("The camera didn’t open ("+((er&&er.name)||"unknown error")+"). Allow camera access for this page, or use Take or pick photos to take pictures with your phone’s camera.")})}
+  start().then(function(){$("cam").classList.add("on");timer=setInterval(tick,400)}).catch(function(er){stop();say("The camera didn’t open ("+((er&&er.name)||"unknown error")+"). Allow camera access for this page, or use Upload photos to take pictures with your phone’s camera.")})}
 $("snap").onclick=function(){
   if(busy)return;
   var s=sig();
@@ -485,7 +485,7 @@ function openAddMenu(){
   closeAddMenu();
   var html=!S.locs.length?
     '<div class="acct" id="addMenu"><b>Add your first place</b><p class="note" style="margin:0 0 6px">Name a house or place where you keep clothes.</p><div class="r2"><input id="aml" placeholder="Name this place" maxlength="40"><button class="pri" id="amgo">Add place</button></div></div>':
-    '<div class="acct" id="addMenu"><b>Add items to…</b><select id="amsel" aria-label="Place">'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===S.cur?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'<option value="__new">+ New place…</option></select><div class="r2"><button class="pri" id="amcam">Open live camera</button><button id="ampick">Take or pick photos</button></div></div>';
+    '<div class="acct" id="addMenu"><b>Add items to…</b><select id="amsel" aria-label="Place">'+S.locs.map(function(l){return'<option value="'+l.id+'"'+(l.id===S.cur?" selected":"")+'>'+esc(l.name)+'</option>'}).join("")+'<option value="__new">+ New place…</option></select><div class="r2"><button class="pri" id="amcam">Open live camera</button><button id="ampick">Upload photos</button></div></div>';
   $("addWrap").insertAdjacentHTML("beforeend",html);
   if(!S.locs.length){
     $("amgo").onclick=function(){var n=$("aml").value.trim();if(!n)return;var l={id:uid(),name:n};S.locs.push(l);put("locs",l);S.cur=l.id;closeAddMenu();render();openCam()};
