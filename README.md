@@ -1,4 +1,4 @@
-# Digital Family Closet
+# Our Family Closet
 
 Show clothes to your phone camera and each piece is added to the place where it is kept (type, colour, gender detected on-device; brand and size read from labels). Sign in on any device to see the same wardrobe — make up one username and password and share it with your family so everyone's devices see the same thing. Fully free: identification runs on-device (nothing to pay for, no API key), and Supabase's free tier covers the sync.
 
