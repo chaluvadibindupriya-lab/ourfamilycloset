@@ -268,7 +268,7 @@ function render(){
 var SMALLCATS=["Underwear / Socks"];
 function uniq(arr){var o={},r=[];arr.forEach(function(v){if(v&&!o[v]){o[v]=1;r.push(v)}});return r.sort()}
 /* a stable colour per place, so the same place always shows the same colour everywhere */
-var LOCPAL=["#d64629","#9f6f1e","#768118","#3f891a","#1a893f","#1a897a","#247dbc","#6f65e2","#ac4bdd","#d72da4"];
+var LOCPAL=["#d7263d","#1f6feb","#a8780c","#7a3fd1","#1e8e3a","#c2185b","#0a8a8a","#d9690e","#5c677d","#8a5a3b"];
 function locColor(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return LOCPAL[h%LOCPAL.length]}
 function renderDash(){
   var v=$("view"),d=S.dash,q=(d.q||"").toLowerCase();
