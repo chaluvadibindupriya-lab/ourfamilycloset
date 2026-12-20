@@ -2,29 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Wardrobe by location</title>
-<meta name="claude:search" content="A private wardrobe inventory. Add each house or place where you keep clothes, then use the live camera to snap photos of garments one after another, building a visual record per location. Move or label items, and browse them in photo grids. Also known as a closet organizer or clothing tracker.">
+<title>Digital Family Closet</title>
+<meta name="claude:search" content="A private family wardrobe inventory, styled like a boutique app. Add each house or place where you keep clothes, then use the live camera to snap photos of garments one after another, building a visual record per location. Move or label items, and browse them in photo grids. Also known as a closet organizer or clothing tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f0;--surf:#fff;--ink:#1b2326;--mute:#667276;--line:#d5dcdb;--acc:#3b3fd1;--accink:#fff;--danger:#b3261e;
+:root{--bg:#f7f3ee;--surf:#fff;--ink:#262220;--mute:#8a7f76;--line:#e4dcd2;--acc:#b48a5a;--accink:#fff;--danger:#ab3b2a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191b;--surf:#1d2427;--ink:#e8eeee;--mute:#92a0a4;--line:#2f3a3e;--acc:#8b8fff;--accink:#10122e;--danger:#ff8a80}}
-:root[data-theme="dark"]{--bg:#14191b;--surf:#1d2427;--ink:#e8eeee;--mute:#92a0a4;--line:#2f3a3e;--acc:#8b8fff;--accink:#10122e;--danger:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1714;--surf:#262019;--ink:#f3ece3;--mute:#b7a999;--line:#3a332b;--acc:#d9b171;--accink:#1b1714;--danger:#ff9d85}}
+:root[data-theme="dark"]{--bg:#1b1714;--surf:#262019;--ink:#f3ece3;--mute:#b7a999;--line:#3a332b;--acc:#d9b171;--accink:#1b1714;--danger:#ff9d85}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:4px 0 4px;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 18px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1.08;margin:4px 0 4px;font-weight:600;letter-spacing:-.005em}
+h2{font-family:"Playfair Display",Georgia,serif;font-weight:600}
+.sub{color:var(--mute);margin:0 0 18px;font-style:italic}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:9px 14px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600;letter-spacing:.01em}
 button.danger{color:var(--danger)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.tab{flex:none;position:relative;padding:10px 16px 10px 30px;border-radius:6px 14px 14px 6px;white-space:nowrap}
+.tab{flex:none;position:relative;padding:10px 18px 10px 32px;border-radius:999px;white-space:nowrap}
 .tab::before{content:"";position:absolute;left:11px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab[aria-selected="true"]::before{border-color:var(--bg)}
@@ -32,7 +33,7 @@ button.danger{color:var(--danger)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
 .bar input[type=search]{flex:1 1 160px;min-width:0;padding:11px 12px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(38,34,32,.06)}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--line)}
 .card .meta{padding:8px;display:grid;gap:6px}
 .card input,.card select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 8px;font-size:16px;min-height:44px}
@@ -44,7 +45,7 @@ button.danger{color:var(--danger)}
 .acct input{padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;margin-bottom:6px}
 details.acct summary{cursor:pointer;font-weight:600}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--mute)}
-.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+.empty strong{display:block;color:var(--ink);font-size:22px;margin-bottom:4px;font-family:"Playfair Display",Georgia,serif;font-weight:600}
 .add{display:flex;gap:8px;margin:6px 0 14px}
 .add input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
 .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0 10px;flex-wrap:wrap}
@@ -52,8 +53,8 @@ details.acct summary{cursor:pointer;font-weight:600}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
 body.gated main{max-width:420px;padding-top:min(18vh,120px)}
 body.gated .acct{margin-bottom:0}
-.cnt{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:2px}
-.cnt b{font-size:34px;line-height:1}
+.cnt{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 3px rgba(38,34,32,.06)}
+.cnt b{font-size:34px;line-height:1;font-family:"Playfair Display",Georgia,serif}
 .cnt span{color:var(--mute);font-size:14px}
 .card .meta span{font-size:14px}
 .card .meta .note{margin:0;font-size:13px}
@@ -78,8 +79,8 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 </head>
 <body>
 <main>
-<h1 id="h1">Where are my clothes?</h1>
-<p class="sub" id="subp">One tab per place. Open the camera and show each piece. It is identified and filed under that place automatically.</p>
+<h1 id="h1">Digital Family Closet</h1>
+<p class="sub" id="subp">One tab per place. Open the camera and show each piece — it's identified and filed under that place automatically.</p>
 <div id="acct"></div>
 <div id="msg" role="status"></div>
 <div class="tabs" id="tabs" role="tablist" aria-label="Locations"></div>
