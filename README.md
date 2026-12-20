@@ -1,5 +1,7 @@
 # Our Family Closet
 
+Live at: https://chaluvadibindupriya-lab.github.io/ourfamilycloset/
+
 Show clothes to your phone camera and each piece is added to the place where it is kept (type, colour, gender detected on-device; brand and size read from labels). Sign in on any device to see the same wardrobe — make up one username and password and share it with your family so everyone's devices see the same thing. Fully free: identification runs on-device (nothing to pay for, no API key), and Supabase's free tier covers the sync.
 
 ## Files
@@ -10,7 +12,7 @@ Show clothes to your phone camera and each piece is added to the place where it 
 
 ## Setup
 Your Supabase project is already created and `config.js` points at it, so what's left:
-1. Host the `wardrobe-app` folder on any https static host (Netlify, GitHub Pages). The camera only works over https.
+1. Host this project's folder on any https static host (Netlify, GitHub Pages). The camera only works over https.
 2. Open the site, tap "Create account", pick any username and password (no real email needed — see "One shared family login" below), then use the exact same username and password on every family member's device.
 
 (If you ever need to redo this from scratch: create a free project at supabase.com, SQL Editor > New query > paste `supabase/setup.sql` > Run, then Project Settings > API > copy the Project URL and `anon` key into `config.js`. Also Authentication > Providers > Email > turn off "Confirm email" — this project already has that set, but a fresh one won't.)
@@ -28,6 +30,6 @@ The "Username" field isn't a real account name Supabase checks against anything 
 Website: github.com > New repository > "uploading an existing file" > drag in the files and folder > Commit.
 Command line:
 ```
-git init && git add . && git commit -m "Wardrobe app"
-git branch -M main && git remote add origin https://github.com/YOURNAME/wardrobe.git && git push -u origin main
+git init && git add . && git commit -m "Our Family Closet app"
+git branch -M main && git remote add origin https://github.com/YOURNAME/ourfamilycloset.git && git push -u origin main
 ```
