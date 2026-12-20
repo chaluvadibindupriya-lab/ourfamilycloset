@@ -304,9 +304,11 @@ function labelRead(c){return loadScript("https://cdn.jsdelivr.net/npm/tesseract.
   if(!br){var best=null;(d.words||[]).forEach(function(w){var x=(w.text||"").replace(/[^A-Za-z]/g,""),h=w.bbox?w.bbox.y1-w.bbox.y0:0;if(x.length>=3&&x.length<=15&&w.confidence>=70&&STOP.indexOf(x.toLowerCase())<0&&(!best||h>best.h))best={t:x,h:h}});
     if(best)br=best.t.charAt(0).toUpperCase()+best.t.slice(1).toLowerCase()}
   var sz="",sm=text.match(/\bsize[:\s]*([0-9]{1,2}|XXS|XS|S|M|L|XL|XXL|XXXL)\b/i);
-  if(sm)sz=sm[1].toUpperCase();else{var lm=text.match(/\b(XXS|XS|S|M|L|XL|XXL|XXXL)\b/);if(lm)sz=lm[1]}
+  if(sm)sz=sm[1].toUpperCase();
+  else{var um=text.match(/\b(?:UK|US|EU|EUR)[:\s]*([0-9]{1,2})\b/i);if(um)sz=um[1];
+    else{var lm=text.match(/\b(XXS|XS|S|M|L|XL|XXL|XXXL)\b/);if(lm)sz=lm[1]}}
   var bits=[],mt=text.match(/\d{1,3}\s*%\s*[A-Za-z]+/g);if(mt)bits.push(mt.slice(0,3).join(", ").replace(/\s+/g," "));
-  return{brand:br,size:sz,note:bits.join(" · ")}})}
+  return{brand:br,size:sz,note:bits.join(" · "),raw:text.replace(/\s+/g," ").trim().slice(0,120)}})}
 function clipBrand(c){return small(c,448).then(function(bl){var url=URL.createObjectURL(bl);return loadClip().then(function(pipe){return pipe(url,BL)}).then(function(res){URL.revokeObjectURL(url);var top=res.slice().sort(function(a,b){return b.score-a.score})[0];return BMAP[top.label]&&top.score>=.45?BMAP[top.label]:""})})}
 function readLogo(){busy=true;var c=grab(),done=function(){busy=false;still=0};
   status("Reading label…","busy");
@@ -314,7 +316,11 @@ function readLogo(){busy=true;var c=grab(),done=function(){busy=false;still=0};
     if((o.brand||o.size||o.note)&&lastItem){if(o.brand)lastItem.brand=o.brand;if(o.size)lastItem.size=o.size;if(o.note&&!lastItem.label)lastItem.label=o.note;put("items",lastItem);render();
       mode="item";$("logo").textContent="Read label";lastSig=prev;window._ok=Date.now();
       status("Brand: "+(o.brand||"not found")+(o.size?" · Size "+o.size:"")+(o.note?" · "+o.note:"")+" ✓ — show the next piece","ok")}
-    else{lastSig=prev;status("Couldn’t read that label — hold it flatter, closer and well lit, or tap Cancel to skip","err")}
+    else{lastSig=prev;
+      var msg=(o.raw===undefined)?"Couldn’t load text recognition — check your connection, or tap Cancel to skip":
+        (!o.raw)?"No text detected on the label — move closer, steadier and better lit, or tap Cancel to skip":
+        "Read: “"+o.raw+"” — no brand or size matched that text. Tap Cancel to skip, then fix it by hand.";
+      status(msg,"err")}
   }).catch(function(){lastSig=prev;status("Couldn’t read that label — hold it flatter, closer and well lit, or tap Cancel to skip","err")}).then(done)}
 $("logo").onclick=function(){if(mode==="logo"){mode="item";$("logo").textContent="Read label";lastSig=prev;status("Show the next piece");return}
   if(!lastItem){status("Show a piece of clothing first, then its label","err");return}
