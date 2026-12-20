@@ -286,8 +286,9 @@ function tick(){if(!stream||paused)return;var s=sig();if(!s)return;
   if(diff(s,prev)<4)still++;else still=0;prev=s;
   if(walking){
     if(busy)return;
-    if(Date.now()-lastScan<1300){return}
-    if(lastSig&&diff(s,lastSig)<6){if(Date.now()-(window._ok||0)>=4000)status("Keep moving slowly along the rail…");return}
+    if(Date.now()-lastScan<1800){return}
+    if(lastSig&&diff(s,lastSig)<10){if(Date.now()-(window._ok||0)>=4000)status("Keep moving slowly along the rail…");return}
+    if(still<2)return;
     scan();return}
   if(!lastSig){if(still>=3)lastSig=s;return}
   if(busy)return;
