@@ -330,7 +330,7 @@ $("done").onclick=function(){stop();$("cam").classList.remove("on");say(shots?"A
 var sb=null,user=null,syncing=false,again=false,tmr=null,stText="";
 function cfg(){var c=window.WARDROBE_CONFIG||{},u=c.url,k=c.key;try{u=u||localStorage.getItem("wb_url");k=k||localStorage.getItem("wb_key")}catch(e){}return u&&k?{u:u,k:k}:null}
 /* username-only sign-in: Supabase Auth needs an email shape, so a username becomes username@wardrobe.local behind the scenes */
-var UDOMAIN="@wardrobe.local";
+var UDOMAIN="@wardrobe.app";
 function uEmail(n){var s=n.toLowerCase().replace(/\s+/g,"");if(!/^[a-z0-9._-]{1,50}$/.test(s))return null;return s+UDOMAIN}
 function uName(e){e=e||"";var i=e.indexOf(UDOMAIN);return i>-1?e.slice(0,i):e}
 function sched(){if(!sb||!user)return;clearTimeout(tmr);tmr=setTimeout(sync,1500)}
@@ -371,15 +371,19 @@ async function afterIn(){var prev=null;try{prev=localStorage.getItem("wb_uid")}c
 function updateAcctBtn(){var b=$("acctbtn");if(!b)return;
   b.textContent=(!cfg()||!window.supabase)?"Sync":(user?(uName(user.email)||"Account"):"Sign in")}
 function acctUI(){var a=$("acct");if(!a)return;updateAcctBtn();
-  if(!cfg()||!window.supabase){a.innerHTML='<details class="acct"><summary>Sync across devices</summary><p>Paste your Supabase project details (see the README). They stay in this browser.</p><input id="su" placeholder="Project URL, https://xxxx.supabase.co"><input id="sk" placeholder="Anon public key"><button class="pri" id="ssave">Save and continue</button></details>';
+  if(!cfg()||!window.supabase){a.classList.add("open");a.innerHTML='<details class="acct" open><summary>Sync across devices</summary><p>Paste your Supabase project details (see the README). They stay in this browser.</p><input id="su" placeholder="Project URL, https://xxxx.supabase.co"><input id="sk" placeholder="Anon public key"><button class="pri" id="ssave">Save and continue</button></details>';
     $("ssave").onclick=function(){var u=$("su").value.trim(),k=$("sk").value.trim();if(!u||!k)return;try{localStorage.setItem("wb_url",u);localStorage.setItem("wb_key",k)}catch(e){}location.reload()};return}
-  if(!user){a.innerHTML='<div class="acct"><b>Sign in to sync</b><p class="note" style="margin:0 0 6px">Make up a username and a password of at least 6 characters, then share both with your family — everyone who signs in with the same one sees the same wardrobe.</p><div><input id="se" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="sp" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6"></div><div class="r2"><button class="pri" id="sin">Sign in</button><button id="sup">Create account</button></div></div>';
+  if(!user){a.classList.add("open");a.innerHTML='<div class="acct"><b>Sign in to sync</b><p class="note" style="margin:0 0 6px">Make up a username and a password of at least 6 characters, then share both with your family — everyone who signs in with the same one sees the same wardrobe.</p><div><input id="se" type="text" placeholder="Username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="sp" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6"></div><div class="r2"><button class="pri" id="sin">Sign in</button><button id="sup">Create account</button></div></div>';
     var go=async function(up){var nm=$("se").value.trim(),p=$("sp").value;if(!nm||!p)return;say("");var e=uEmail(nm);if(!e){say("Use only letters, numbers, dots, underscores or hyphens in the username.");return}
       if(up&&p.length<6){say("Use a password with at least 6 characters.");return}
       var r=up?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
       if(r.error){say(r.error.message==="Invalid login credentials"?"That username and password don't match. Check for typos, or tap Create account if you haven't signed up yet.":r.error.message);return}
       if(r.data&&r.data.session){user=r.data.session.user;await afterIn()}else say("Account created — you can sign in now. Tap Sign in with the same username and password.")};
-    $("sin").onclick=function(){go(false)};$("sup").onclick=function(){go(true)};return}
+    $("sin").onclick=function(){go(false)};$("sup").onclick=function(){go(true)};
+    $("se").onkeydown=function(e){if(e.key==="Enter")go(false)};
+    $("sp").onkeydown=function(e){if(e.key==="Enter")go(false)};
+    return}
+  a.classList.remove("open");
   a.innerHTML='<div class="acct"><span>Signed in as '+esc(uName(user.email)||"")+' · <span id="sst">'+esc(stText)+'</span></span><div class="r2"><button id="snow">Sync now</button><button id="sout">Sign out</button></div></div>';
   $("snow").onclick=function(){sync()};$("sout").onclick=async function(){await sb.auth.signOut();user=null;stText="";acctUI()}}
 function closeAddMenu(){var m=$("addMenu");if(m)m.remove()}
