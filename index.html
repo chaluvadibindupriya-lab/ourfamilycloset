@@ -329,7 +329,7 @@ $("done").onclick=function(){stop();$("cam").classList.remove("on");say(shots?"A
 /* ---- sync across devices (Supabase) ---- */
 var sb=null,user=null,syncing=false,again=false,tmr=null,stText="";
 function cfg(){var c=window.WARDROBE_CONFIG||{},u=c.url,k=c.key;try{u=u||localStorage.getItem("wb_url");k=k||localStorage.getItem("wb_key")}catch(e){}return u&&k?{u:u,k:k}:null}
-/* username-only sign-in: Supabase Auth needs an email shape, so a username becomes username@wardrobe.local behind the scenes */
+/* username-only sign-in: Supabase Auth needs an email shape, so a username becomes username@wardrobe.app behind the scenes */
 var UDOMAIN="@wardrobe.app";
 function uEmail(n){var s=n.toLowerCase().replace(/\s+/g,"");if(!/^[a-z0-9._-]{1,50}$/.test(s))return null;return s+UDOMAIN}
 function uName(e){e=e||"";var i=e.indexOf(UDOMAIN);return i>-1?e.slice(0,i):e}
